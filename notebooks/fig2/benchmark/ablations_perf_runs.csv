@@ -1,0 +1,193 @@
+dataset,split,repeat,model,seed,auprc,auroc,fmax
+DrugBank,split_by_drugs_atc,,Madrigal,0,0.8176,0.8743,0.7959
+DrugBank,split_by_drugs_atc,,Madrigal,1,0.8167,0.866,0.7888
+DrugBank,split_by_drugs_atc,,Madrigal,2,0.8269,0.8773,0.7972
+DrugBank,split_by_drugs_atc,,Madrigal,42,0.8251,0.8754,0.7954
+DrugBank,split_by_drugs_atc,,Madrigal,99,0.8213,0.8758,0.7907
+DrugBank,split_by_drugs_atc,,W/o CL,0,0.8057,0.8678,0.7803
+DrugBank,split_by_drugs_atc,,W/o CL,1,0.8096,0.8691,0.7821
+DrugBank,split_by_drugs_atc,,W/o CL,2,0.815,0.8676,0.7878
+DrugBank,split_by_drugs_atc,,W/o CL,42,0.8092,0.8698,0.7804
+DrugBank,split_by_drugs_atc,,W/o CL,99,0.8114,0.8708,0.785
+DrugBank,split_by_drugs_atc,,Struc. only,0,0.7838,0.8451,0.7616
+DrugBank,split_by_drugs_atc,,Struc. only,1,0.7873,0.8495,0.7688
+DrugBank,split_by_drugs_atc,,Struc. only,2,0.8012,0.8541,0.7766
+DrugBank,split_by_drugs_atc,,Struc. only,42,0.7805,0.8385,0.7635
+DrugBank,split_by_drugs_atc,,Struc. only,99,0.7852,0.845,0.7639
+DrugBank,split_by_drugs_atc,,Struc. only w/o CL,0,0.7526,0.8301,0.7438
+DrugBank,split_by_drugs_atc,,Struc. only w/o CL,1,0.7401,0.8239,0.7345
+DrugBank,split_by_drugs_atc,,Struc. only w/o CL,2,0.7604,0.8356,0.7535
+DrugBank,split_by_drugs_atc,,Struc. only w/o CL,42,0.7797,0.8464,0.7641
+DrugBank,split_by_drugs_atc,,Struc. only w/o CL,99,0.779,0.8428,0.7595
+DrugBank,split_by_drugs_random,,Madrigal,0,0.8776,0.9158,0.8331
+DrugBank,split_by_drugs_random,,Madrigal,42,0.8739,0.9103,0.8339
+DrugBank,split_by_drugs_random,,Madrigal,99,0.8752,0.9118,0.8329
+DrugBank,split_by_drugs_random,1,Madrigal,0,0.8704,0.906,0.827
+DrugBank,split_by_drugs_random,1,Madrigal,42,0.8783,0.9129,0.8322
+DrugBank,split_by_drugs_random,1,Madrigal,99,0.8785,0.912,0.832
+DrugBank,split_by_drugs_random,2,Madrigal,0,0.8791,0.9199,0.838
+DrugBank,split_by_drugs_random,2,Madrigal,42,0.8759,0.9145,0.8331
+DrugBank,split_by_drugs_random,2,Madrigal,99,0.8775,0.9175,0.8389
+DrugBank,split_by_drugs_random,,W/o CL,0,0.8621,0.9033,0.8228
+DrugBank,split_by_drugs_random,,W/o CL,42,0.8617,0.9035,0.8181
+DrugBank,split_by_drugs_random,,W/o CL,99,0.8599,0.9071,0.8182
+DrugBank,split_by_drugs_random,1,W/o CL,0,0.8589,0.904,0.8104
+DrugBank,split_by_drugs_random,1,W/o CL,42,0.8678,0.9065,0.8212
+DrugBank,split_by_drugs_random,1,W/o CL,99,0.8678,0.9087,0.824
+DrugBank,split_by_drugs_random,2,W/o CL,0,0.8783,0.9201,0.8383
+DrugBank,split_by_drugs_random,2,W/o CL,42,0.8602,0.9038,0.8185
+DrugBank,split_by_drugs_random,2,W/o CL,99,0.8685,0.9098,0.8271
+DrugBank,split_by_drugs_random,,Struc. only,0,0.8496,0.899,0.8096
+DrugBank,split_by_drugs_random,,Struc. only,42,0.8444,0.8904,0.8063
+DrugBank,split_by_drugs_random,,Struc. only,99,0.8496,0.8964,0.8128
+DrugBank,split_by_drugs_random,1,Struc. only,0,0.8352,0.8835,0.7978
+DrugBank,split_by_drugs_random,1,Struc. only,42,0.8412,0.8883,0.7987
+DrugBank,split_by_drugs_random,1,Struc. only,99,0.842,0.8889,0.8033
+DrugBank,split_by_drugs_random,2,Struc. only,0,0.8437,0.8925,0.8057
+DrugBank,split_by_drugs_random,2,Struc. only,42,0.8507,0.9,0.8095
+DrugBank,split_by_drugs_random,2,Struc. only,99,0.8479,0.8947,0.8057
+DrugBank,split_by_drugs_random,,Struc. only w/o CL,0,0.8077,0.872,0.7741
+DrugBank,split_by_drugs_random,,Struc. only w/o CL,42,0.8342,0.8897,0.799
+DrugBank,split_by_drugs_random,,Struc. only w/o CL,99,0.8236,0.8797,0.7902
+DrugBank,split_by_drugs_random,1,Struc. only w/o CL,0,0.816,0.8771,0.7821
+DrugBank,split_by_drugs_random,1,Struc. only w/o CL,42,0.8258,0.8823,0.7889
+DrugBank,split_by_drugs_random,1,Struc. only w/o CL,99,0.817,0.8732,0.7812
+DrugBank,split_by_drugs_random,2,Struc. only w/o CL,0,0.8289,0.8899,0.795
+DrugBank,split_by_drugs_random,2,Struc. only w/o CL,42,0.829,0.8845,0.7996
+DrugBank,split_by_drugs_random,2,Struc. only w/o CL,99,0.8251,0.8838,0.792
+DrugBank,split_by_drugs_targets,,Madrigal,0,0.805,0.861,0.7784
+DrugBank,split_by_drugs_targets,,Madrigal,1,0.7925,0.8522,0.769
+DrugBank,split_by_drugs_targets,,Madrigal,2,0.8021,0.8529,0.7703
+DrugBank,split_by_drugs_targets,,Madrigal,42,0.7894,0.849,0.7594
+DrugBank,split_by_drugs_targets,,Madrigal,99,0.7953,0.8522,0.7631
+DrugBank,split_by_drugs_targets,,W/o CL,0,0.7721,0.84,0.7501
+DrugBank,split_by_drugs_targets,,W/o CL,1,0.7669,0.8328,0.7411
+DrugBank,split_by_drugs_targets,,W/o CL,2,0.7888,0.849,0.7597
+DrugBank,split_by_drugs_targets,,W/o CL,42,0.7733,0.8357,0.7468
+DrugBank,split_by_drugs_targets,,W/o CL,99,0.7888,0.8487,0.7609
+DrugBank,split_by_drugs_targets,,Struc. only,0,0.7718,0.8346,0.7582
+DrugBank,split_by_drugs_targets,,Struc. only,1,0.7606,0.8248,0.7475
+DrugBank,split_by_drugs_targets,,Struc. only,2,0.7737,0.8354,0.7531
+DrugBank,split_by_drugs_targets,,Struc. only,42,0.7715,0.8359,0.7502
+DrugBank,split_by_drugs_targets,,Struc. only,99,0.7802,0.8395,0.7572
+DrugBank,split_by_drugs_targets,,Struc. only w/o CL,0,0.7393,0.8135,0.7269
+DrugBank,split_by_drugs_targets,,Struc. only w/o CL,1,0.7395,0.819,0.7291
+DrugBank,split_by_drugs_targets,,Struc. only w/o CL,2,0.7572,0.8246,0.7373
+DrugBank,split_by_drugs_targets,,Struc. only w/o CL,42,0.766,0.8338,0.7467
+DrugBank,split_by_drugs_targets,,Struc. only w/o CL,99,0.7634,0.8318,0.7452
+DrugBank,split_by_pairs,,Madrigal,0,0.9596,0.9801,0.9403
+DrugBank,split_by_pairs,,Madrigal,1,0.961,0.9807,0.9398
+DrugBank,split_by_pairs,,Madrigal,2,0.9667,0.9833,0.9472
+DrugBank,split_by_pairs,,Madrigal,42,0.9598,0.9807,0.9407
+DrugBank,split_by_pairs,,Madrigal,99,0.9624,0.9819,0.9431
+DrugBank,split_by_pairs,,W/o CL,0,0.9497,0.9753,0.9255
+DrugBank,split_by_pairs,,W/o CL,1,0.939,0.9711,0.9176
+DrugBank,split_by_pairs,,W/o CL,2,0.9569,0.9787,0.9355
+DrugBank,split_by_pairs,,W/o CL,42,0.9529,0.9767,0.9296
+DrugBank,split_by_pairs,,W/o CL,99,0.9315,0.9672,0.9104
+DrugBank,split_by_pairs,,Struc. only,0,0.9132,0.9546,0.8876
+DrugBank,split_by_pairs,,Struc. only,1,0.9167,0.9568,0.8917
+DrugBank,split_by_pairs,,Struc. only,2,0.9335,0.9645,0.908
+DrugBank,split_by_pairs,,Struc. only,42,0.9175,0.957,0.8919
+DrugBank,split_by_pairs,,Struc. only,99,0.9205,0.9591,0.8964
+DrugBank,split_by_pairs,,Struc. only w/o CL,0,0.8691,0.9329,0.8532
+DrugBank,split_by_pairs,,Struc. only w/o CL,1,0.8677,0.9322,0.8522
+DrugBank,split_by_pairs,,Struc. only w/o CL,2,0.8976,0.9461,0.8727
+DrugBank,split_by_pairs,,Struc. only w/o CL,42,0.903,0.95,0.8779
+DrugBank,split_by_pairs,,Struc. only w/o CL,99,0.9064,0.9522,0.8813
+TWOSIDES,split_by_drugs_atc,,Madrigal,0,0.6815,0.8217,0.682
+TWOSIDES,split_by_drugs_atc,,Madrigal,1,0.6675,0.8148,0.6734
+TWOSIDES,split_by_drugs_atc,,Madrigal,2,0.6308,0.7756,0.6453
+TWOSIDES,split_by_drugs_atc,,Madrigal,42,0.6638,0.815,0.6778
+TWOSIDES,split_by_drugs_atc,,Madrigal,99,0.662,0.817,0.6853
+TWOSIDES,split_by_drugs_atc,,W/o CL,0,0.6751,0.8195,0.6892
+TWOSIDES,split_by_drugs_atc,,W/o CL,1,0.6342,0.797,0.6608
+TWOSIDES,split_by_drugs_atc,,W/o CL,2,0.6388,0.779,0.6547
+TWOSIDES,split_by_drugs_atc,,W/o CL,42,0.6401,0.7912,0.6582
+TWOSIDES,split_by_drugs_atc,,W/o CL,99,0.6651,0.8151,0.68
+TWOSIDES,split_by_drugs_atc,,Struc. only,0,0.4573,0.5725,0.512
+TWOSIDES,split_by_drugs_atc,,Struc. only,1,0.4747,0.5919,0.5148
+TWOSIDES,split_by_drugs_atc,,Struc. only,2,0.4656,0.5879,0.5176
+TWOSIDES,split_by_drugs_atc,,Struc. only,42,0.4792,0.603,0.5228
+TWOSIDES,split_by_drugs_atc,,Struc. only,99,0.4736,0.624,0.5268
+TWOSIDES,split_by_drugs_atc,,Struc. only w/o CL,0,0.4781,0.6038,0.5201
+TWOSIDES,split_by_drugs_atc,,Struc. only w/o CL,1,0.5008,0.6334,0.5298
+TWOSIDES,split_by_drugs_atc,,Struc. only w/o CL,2,0.4839,0.6095,0.5247
+TWOSIDES,split_by_drugs_atc,,Struc. only w/o CL,42,0.4813,0.6126,0.5252
+TWOSIDES,split_by_drugs_atc,,Struc. only w/o CL,99,0.4628,0.5925,0.5234
+TWOSIDES,split_by_drugs_random,,Madrigal,0,0.6479,0.8012,0.6598
+TWOSIDES,split_by_drugs_random,,Madrigal,42,0.6639,0.8153,0.6757
+TWOSIDES,split_by_drugs_random,,Madrigal,99,0.6741,0.8176,0.6793
+TWOSIDES,split_by_drugs_random,1,Madrigal,0,0.7158,0.8423,0.7117
+TWOSIDES,split_by_drugs_random,1,Madrigal,42,0.7136,0.8439,0.706
+TWOSIDES,split_by_drugs_random,1,Madrigal,99,0.6992,0.842,0.7069
+TWOSIDES,split_by_drugs_random,2,Madrigal,0,0.6916,0.8295,0.6968
+TWOSIDES,split_by_drugs_random,2,Madrigal,42,0.6828,0.8282,0.6833
+TWOSIDES,split_by_drugs_random,2,Madrigal,99,0.6707,0.8262,0.6918
+TWOSIDES,split_by_drugs_random,,W/o CL,0,0.6698,0.8236,0.6849
+TWOSIDES,split_by_drugs_random,,W/o CL,42,0.6607,0.8099,0.6727
+TWOSIDES,split_by_drugs_random,,W/o CL,99,0.6544,0.8048,0.666
+TWOSIDES,split_by_drugs_random,1,W/o CL,0,0.716,0.8416,0.7106
+TWOSIDES,split_by_drugs_random,1,W/o CL,42,0.6915,0.8354,0.7042
+TWOSIDES,split_by_drugs_random,1,W/o CL,99,0.694,0.8341,0.6989
+TWOSIDES,split_by_drugs_random,2,W/o CL,0,0.6641,0.8104,0.6741
+TWOSIDES,split_by_drugs_random,2,W/o CL,42,0.6394,0.8015,0.6619
+TWOSIDES,split_by_drugs_random,2,W/o CL,99,0.6509,0.8013,0.6563
+TWOSIDES,split_by_drugs_random,,Struc. only,0,0.5429,0.7004,0.5737
+TWOSIDES,split_by_drugs_random,,Struc. only,42,0.5378,0.703,0.5807
+TWOSIDES,split_by_drugs_random,,Struc. only,99,0.5594,0.7135,0.5889
+TWOSIDES,split_by_drugs_random,1,Struc. only,0,0.4965,0.6181,0.5278
+TWOSIDES,split_by_drugs_random,1,Struc. only,42,0.4857,0.5973,0.5295
+TWOSIDES,split_by_drugs_random,1,Struc. only,99,0.519,0.6524,0.5527
+TWOSIDES,split_by_drugs_random,2,Struc. only,0,0.5258,0.6592,0.5474
+TWOSIDES,split_by_drugs_random,2,Struc. only,42,0.5375,0.6656,0.5563
+TWOSIDES,split_by_drugs_random,2,Struc. only,99,0.5449,0.6859,0.5618
+TWOSIDES,split_by_drugs_random,,Struc. only w/o CL,0,0.5486,0.7053,0.5747
+TWOSIDES,split_by_drugs_random,,Struc. only w/o CL,42,0.553,0.701,0.5799
+TWOSIDES,split_by_drugs_random,,Struc. only w/o CL,99,0.552,0.7005,0.5737
+TWOSIDES,split_by_drugs_random,1,Struc. only w/o CL,0,0.5229,0.6591,0.5492
+TWOSIDES,split_by_drugs_random,1,Struc. only w/o CL,42,0.511,0.6384,0.5379
+TWOSIDES,split_by_drugs_random,1,Struc. only w/o CL,99,0.5399,0.6684,0.5499
+TWOSIDES,split_by_drugs_random,2,Struc. only w/o CL,0,0.5475,0.6838,0.5599
+TWOSIDES,split_by_drugs_random,2,Struc. only w/o CL,42,0.5307,0.679,0.5682
+TWOSIDES,split_by_drugs_random,2,Struc. only w/o CL,99,0.5452,0.6906,0.5747
+TWOSIDES,split_by_drugs_targets,,Madrigal,0,0.6748,0.82,0.6828
+TWOSIDES,split_by_drugs_targets,,Madrigal,1,0.6652,0.8028,0.6653
+TWOSIDES,split_by_drugs_targets,,Madrigal,2,0.6533,0.7992,0.6581
+TWOSIDES,split_by_drugs_targets,,Madrigal,42,0.6686,0.8166,0.6796
+TWOSIDES,split_by_drugs_targets,,Madrigal,99,0.6828,0.8267,0.6903
+TWOSIDES,split_by_drugs_targets,,W/o CL,0,0.6709,0.8098,0.6719
+TWOSIDES,split_by_drugs_targets,,W/o CL,1,0.6563,0.8056,0.6621
+TWOSIDES,split_by_drugs_targets,,W/o CL,2,0.6135,0.7698,0.6282
+TWOSIDES,split_by_drugs_targets,,W/o CL,42,0.6652,0.8158,0.6823
+TWOSIDES,split_by_drugs_targets,,W/o CL,99,0.6464,0.7981,0.6637
+TWOSIDES,split_by_drugs_targets,,Struc. only,0,0.5078,0.629,0.53
+TWOSIDES,split_by_drugs_targets,,Struc. only,1,0.4848,0.6198,0.5251
+TWOSIDES,split_by_drugs_targets,,Struc. only,2,0.5141,0.6342,0.5314
+TWOSIDES,split_by_drugs_targets,,Struc. only,42,0.5201,0.6575,0.5428
+TWOSIDES,split_by_drugs_targets,,Struc. only,99,0.5006,0.6277,0.5317
+TWOSIDES,split_by_drugs_targets,,Struc. only w/o CL,0,0.4832,0.6119,0.5257
+TWOSIDES,split_by_drugs_targets,,Struc. only w/o CL,1,0.4933,0.6065,0.529
+TWOSIDES,split_by_drugs_targets,,Struc. only w/o CL,2,0.4848,0.5998,0.5211
+TWOSIDES,split_by_drugs_targets,,Struc. only w/o CL,42,0.4882,0.6052,0.5314
+TWOSIDES,split_by_drugs_targets,,Struc. only w/o CL,99,0.4769,0.5902,0.5276
+TWOSIDES,split_by_pairs,,Madrigal,0,0.8018,0.9112,0.786
+TWOSIDES,split_by_pairs,,Madrigal,1,0.8014,0.9112,0.7865
+TWOSIDES,split_by_pairs,,Madrigal,2,0.8012,0.9108,0.7857
+TWOSIDES,split_by_pairs,,Madrigal,42,0.7989,0.909,0.7828
+TWOSIDES,split_by_pairs,,Madrigal,99,0.8005,0.91,0.784
+TWOSIDES,split_by_pairs,,W/o CL,0,0.7953,0.9072,0.7797
+TWOSIDES,split_by_pairs,,W/o CL,1,0.7888,0.9029,0.775
+TWOSIDES,split_by_pairs,,W/o CL,2,0.7946,0.9076,0.7816
+TWOSIDES,split_by_pairs,,W/o CL,42,0.7926,0.9055,0.7784
+TWOSIDES,split_by_pairs,,W/o CL,99,0.7934,0.9055,0.7776
+TWOSIDES,split_by_pairs,,Struc. only,0,0.741,0.879,0.748
+TWOSIDES,split_by_pairs,,Struc. only,1,0.7443,0.881,0.7519
+TWOSIDES,split_by_pairs,,Struc. only,2,0.7545,0.8869,0.7579
+TWOSIDES,split_by_pairs,,Struc. only,42,0.7395,0.8793,0.7506
+TWOSIDES,split_by_pairs,,Struc. only,99,0.7425,0.8804,0.7519
+TWOSIDES,split_by_pairs,,Struc. only w/o CL,0,0.7404,0.8785,0.7492
+TWOSIDES,split_by_pairs,,Struc. only w/o CL,1,0.7319,0.8749,0.7473
+TWOSIDES,split_by_pairs,,Struc. only w/o CL,2,0.7382,0.8798,0.7517
+TWOSIDES,split_by_pairs,,Struc. only w/o CL,42,0.728,0.872,0.7426
+TWOSIDES,split_by_pairs,,Struc. only w/o CL,99,0.7336,0.8767,0.7471
