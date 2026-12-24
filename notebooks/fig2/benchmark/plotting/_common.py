@@ -9,8 +9,7 @@ Design rules
   manuscript introduces them (Methods, "Benchmarking Against Existing Methods").
 * Only Madrigal carries a hue. Baselines use a two-step neutral ramp:
   light = structure only, mid = multimodal.
-* Every method in MODELS has results; PENDING is empty. GPT-5.4, Graph
-  similarity and TransE are excluded from the figure.
+* GPT-5.4, Graph similarity and TransE are excluded from the figure.
 * Bar panels start at Y_FLOOR (0.40); the caption states the floor.
 * Figure labels are nouns and numbers.
 """
@@ -78,9 +77,6 @@ MODELS: Tuple[str, ...] = (
     "Madrigal", "DeepDDI", "CASTER", "GMPNN-CS", "DDKG", "MUFFIN", "TIGER", "DeepGCL", "LLM-DDI",
 )
 BASELINES: Tuple[str, ...] = tuple(m for m in MODELS if m != OURS)
-
-# Slots without results: axis position and tick label, no bar.
-PENDING: Tuple[str, ...] = tuple(m for m in AXIS_ORDER if m not in MODELS)
 
 # Rows of benchmark_perf.csv that are not plotted.
 DROPPED_MODELS: Tuple[str, ...] = ("Graph similarity", "TransE", "GPT-5.4")
@@ -181,7 +177,6 @@ RANK_REST: str = "#e2e1e5"
 INK = "#0b0b0b"
 INK_SECONDARY = "#52514e"
 INK_MUTED = "#898781"
-INK_FAINT = "#b6b4b0"     # dimmed tick labels for pending methods
 GRIDLINE = "#e6e5e0"
 AXIS_RULE = "#c3c2b7"
 SURFACE = "#ffffff"
@@ -247,10 +242,7 @@ def load_long() -> pd.DataFrame:
 
 
 def cell(frame: pd.DataFrame, dataset: str, split: str, metric: str) -> pd.DataFrame:
-    """One dataset/split/metric slice, indexed by model in AXIS_ORDER.
-
-    Pending methods appear as NaN rows so callers can iterate the full axis.
-    """
+    """One dataset/split/metric slice, indexed by model in AXIS_ORDER."""
     sub = frame[
         (frame.dataset == dataset) & (frame.split == split) & (frame.metric == metric)
     ].set_index("model")
@@ -679,7 +671,6 @@ def save(fig: plt.Figure, stem: str, dpi: int = 400) -> Tuple[Path, Path]:
 if __name__ == "__main__":
     df = load_long()
     print("axis order:", AXIS_ORDER)
-    print("pending (no bar):", PENDING)
     pos, spans = axis_positions()
     print("positions:", {k: round(v, 1) for k, v in pos.items()})
     print("group spans:", spans)

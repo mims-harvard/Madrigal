@@ -29,7 +29,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from _common import (  # noqa: E402
     ABLATION_COLOR, ABLATIONS, AXIS_ORDER, AXIS_RULE, DATASETS, DATASET_TITLE,
-    PENDING,
     GRIDLINE, INK, INK_SECONDARY, MAIN_XLIM, METRICS, MODEL_COLOR, OURS,
     RANK_REST, RANK_TOP3, SHOW_SIG_MARKS, SPLIT_TITLE, SURFACE, abl_cell,
     axis_positions, bar_runs, cell,
@@ -168,8 +167,7 @@ def _rank_block(fig, ranked, fx, fy, top, bottom, left, right):
                           key=lambda m: tuple(-counts.loc[m, r] for r in range(1, max_rank + 1)))
     counts = counts.loc[ranked_order]
     n = int(counts.iloc[0].sum())
-    # Methods in PENDING keep a row below the ranked ones.
-    order = ranked_order + list(PENDING)
+    order = ranked_order
 
     span = (len(order) - 1) + 2 * R_PAD
     block_h = max(top - R_HDR - R_TICKS - bottom, 0.35)   # fill what is left
