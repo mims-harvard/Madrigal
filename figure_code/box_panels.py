@@ -24,9 +24,9 @@ caps). Each plot contains the boxes, axes, tick marks, tick labels and axis labe
 
 Size of one plot (axes rectangle, width x height in points) and y range:
     fig2e   125.74 x 62.47     y 0.25 to 1.05
-    fig3a   71.73 x 95.02 (left, y 0 to 1.4671) and 71.71 x 94.99 (right, y 0 to 1.2464); the range above 1.0 leaves room for the brackets
-    fig3b   71.46 x 94.67      y 0 to 1.4339
-    fig3c   71.74 x 95.03 (left, y 0 to 1.3353) and 71.81 x 95.12 (right, y 0 to 1.3844)
+    fig3a   71.73 x 94.97 (left, y 0 to 1.3689) and 71.71 x 94.97 (right, y 0 to 1.3689); the range above 1.0 leaves room for the brackets
+    fig3b   71.46 x 94.97      y 0 to 1.3689
+    fig3c   71.74 x 94.97 (left, y 0 to 1.3689) and 71.81 x 94.97 (right, y 0 to 1.3689)
     fig4c   430.99 x 119.90    y 0 to 1.0125
     figs5a  85.90 x 113.80     y 0 to 1.01    figs5b  87.48 x 115.88    figs5c  87.37 x 115.74    figs5d  87.53 x 115.95
     figs9a  83.11 x 82.57 (left, y 0 to 1.05) and 83.07 x 82.52 (right, y 0 to 0.30)
@@ -215,16 +215,16 @@ def concern_plots(df, subpanels, sizes, ylims, xlabel, offsets, font_size, spine
 
 def fig3a(sd):
     return concern_plots(read_sheet(sd, "Fig3a"), [("left", "liver enzyme elevations, increase"), ("right", "liver damage, increase")],
-                         [(71.731, 95.024), (71.706, 94.991)], [(0, 1.4671), (0, 1.2464)], "DILI concern level", [0.0, 103.501], 6.29, spine_to_top_tick=True)
+                         [(71.731, 94.970), (71.706, 94.970)], [(0, 1.3689), (0, 1.3689)], "DILI concern level", [0.0, 103.501], 6.29, spine_to_top_tick=True)
 
 
 def fig3b(sd):
-    return concern_plots(read_sheet(sd, "Fig3b"), [("", None)], [(71.460, 94.665)], [(0, 1.4339)], "DICT concern level", [0.0], 6.27, spine_to_top_tick=True)
+    return concern_plots(read_sheet(sd, "Fig3b"), [("", None)], [(71.460, 94.970)], [(0, 1.3689)], "DICT concern level", [0.0], 6.27, spine_to_top_tick=True)
 
 
 def fig3c(sd):
     return concern_plots(read_sheet(sd, "Fig3c"), [("left", "QTc prolongation, increase"), ("right", "QTc prolongation, hypotension, increase")],
-                         [(71.735, 95.030), (71.807, 95.125)], [(0, 1.3353), (0, 1.3844)], "DIQT concern level", [0.0, 103.965], 6.29, spine_to_top_tick=True)
+                         [(71.735, 94.970), (71.807, 94.970)], [(0, 1.3689), (0, 1.3689)], "DIQT concern level", [0.0, 103.965], 6.29, spine_to_top_tick=True)
 
 
 def fig4c(sd):
