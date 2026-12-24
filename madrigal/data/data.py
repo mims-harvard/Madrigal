@@ -10,7 +10,6 @@ from torch_geometric.data import HeteroData
 from torchdrug.data import PackedMolecule
 
 from .data_utils import (
-    structured_negative_sampling_multilabel,
     sample_kg_data,
     remove_edges_attached_to_nodes,
 )
@@ -78,8 +77,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
         kg_sampling_num_layers=args.kg_sampling_num_layers,
         tabular_mod_dfs=tabular_mod_dfs,
         tx_df=tx_df,
-        num_negative_samples_per_pair=args.num_negative_samples_per_pair, 
-        negative_sampling_probs_type=args.negative_sampling_probs_type, 
     )
     if args.split_method.startswith('split_by_drugs'):
         val_collators = [
@@ -97,8 +94,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
                 kg_sampling_num_layers=None,
                 tabular_mod_dfs=tabular_mod_dfs,
                 tx_df=tx_df,
-                num_negative_samples_per_pair=None, 
-                negative_sampling_probs_type=None, 
             ), 
             LongDDIDataCollator(
                 path_base=args.path_base, 
@@ -114,8 +109,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
                 kg_sampling_num_layers=None,
                 tabular_mod_dfs=tabular_mod_dfs,
                 tx_df=tx_df,
-                num_negative_samples_per_pair=None, 
-                negative_sampling_probs_type=None, 
             )
         ]
         test_collators = [
@@ -133,8 +126,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
                 kg_sampling_num_layers=None,
                 tabular_mod_dfs=tabular_mod_dfs,
                 tx_df=tx_df,
-                num_negative_samples_per_pair=None, 
-                negative_sampling_probs_type=None, 
             ), 
             LongDDIDataCollator(
                 path_base=args.path_base, 
@@ -150,8 +141,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
                 kg_sampling_num_layers=None,
                 tabular_mod_dfs=tabular_mod_dfs,
                 tx_df=tx_df,
-                num_negative_samples_per_pair=None, 
-                negative_sampling_probs_type=None, 
             )
         ]
     else:
@@ -170,8 +159,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
                 kg_sampling_num_layers=None,
                 tabular_mod_dfs=tabular_mod_dfs,
                 tx_df=tx_df,
-                num_negative_samples_per_pair=None, 
-                negative_sampling_probs_type=None, 
             )
         ]
         test_collators = [
@@ -189,8 +176,6 @@ def get_collators(args, drug_metadata, all_molecules, all_kg_data, train_kg_data
                 kg_sampling_num_layers=None,
                 tabular_mod_dfs=tabular_mod_dfs,
                 tx_df=tx_df,
-                num_negative_samples_per_pair=None, 
-                negative_sampling_probs_type=None, 
             )
         ]
         
@@ -215,8 +200,6 @@ def get_collators_all_train(args, drug_metadata, all_molecules, all_kg_data, tra
         kg_sampling_num_layers=args.kg_sampling_num_layers,
         tabular_mod_dfs=tabular_mod_dfs,
         tx_df=tx_df,
-        num_negative_samples_per_pair=args.num_negative_samples_per_pair, 
-        negative_sampling_probs_type=args.negative_sampling_probs_type, 
     )        
     return train_collator
 
@@ -737,21 +720,14 @@ class LongDDIDataCollator:
         kg_sampling_num_layers: int,
         tabular_mod_dfs: pd.DataFrame,
         tx_df: pd.DataFrame,
-        num_negative_samples_per_pair: int = None,
-        negative_sampling_probs_type: str = 'uniform',
     ):
         """
         Args:
             path_base: Path to the directory containing the edgelist and adjmat.
             split: One of ["train", "val", "test", "val_within", "test_within", "val_between", "test_between"].
             split_method: One of ["ddi_centric", "drug_centric_hard", "drug_centric_easy"]. 
-            num_negative_samples_per_pair: If None, don't sample negatives on-the-fly. Otherwise, sample this many negatives for each positive pair for the training set (still NO sampling for evaluation sets!). Only implemented for num = 1 and 2. Default is 1 since now we are **not** condensing the undirected edgelist.
-            negative_sampling_probs_type: The type of probability distribution to use for sampling. Choose from ['uniform', 'degree', 'degree_w2v']. (default: `uniform`)
             device: Device to load the data to.
         """
-        self.num_negative_samples_per_pair = num_negative_samples_per_pair
-        assert num_negative_samples_per_pair is None or num_negative_samples_per_pair <= 2  # only None or 1/2
-        assert (split == 'train') or (num_negative_samples_per_pair is None)  # must load fixed negatives for val and test
         self.split = split
         self.num_labels = num_labels
         self.all_molecules = all_molecules
@@ -767,29 +743,6 @@ class LongDDIDataCollator:
         # prepare modality masks
         self.drug_metadata = drug_metadata
         
-        # if needs negative sampling on-the-fly
-        # NOTE: In this case, split == 'train'. Also note that for train set, we theoretically shouldn't know the val/test edges, so we cannot filter them out when negative sampling, i.e. valid indices and ground truth edgelist should both come from only the train edgelist
-        if self.num_negative_samples_per_pair:
-            if repeat is not None:
-                train_edge_df_fname = f"drug_combination_data/{data_source}/{split_method}/{repeat}/train_df.csv"
-            else:
-                train_edge_df_fname = f"drug_combination_data/{data_source}/{split_method}/train_df.csv"
-            train_edge_df = pd.read_csv(os.path.join(path_base, train_edge_df_fname))
-            self.valid_indices = np.unique(train_edge_df[['head', 'tail']])
-            self.other_ground_truth_edgelist = train_edge_df[['head', 'tail']].values
-            self.other_ground_truth_labels = train_edge_df['label_indexed'].values
-            
-            # get probability distribution of nodes for negative sampling during training
-            if negative_sampling_probs_type == 'uniform':
-                self.negative_sampling_probs = None
-            elif negative_sampling_probs_type in {'degree', 'degree_w2v'}:
-                self.negative_sampling_probs = np.bincount(train_edge_df[['head', 'tail']].values.flatten(), minlength=self.valid_indices.max())  # NOTE: this probability distribution aligns with the indices in self.valid_indices
-                if negative_sampling_probs_type == 'degree_w2v':
-                    self.negative_sampling_probs = self.negative_sampling_probs ** 0.75
-                self.negative_sampling_probs /= self.negative_sampling_probs.sum()
-        else:
-            pass
-    
     def __call__(
         self, 
         batch: List[Tuple]
@@ -809,20 +762,17 @@ class LongDDIDataCollator:
         positive_tails = positive_edgelist[:, 1]
         
         # first get negatives
-        if self.num_negative_samples_per_pair:
-            negative_edgelist, negative_labels = self._negative_sampling(positive_edgelist.numpy(), positive_labels.numpy(), self.valid_indices, self.other_ground_truth_edgelist, self.other_ground_truth_labels, self.num_negative_samples_per_pair, self.negative_sampling_probs)
+        if self.split in {'val_between', 'test_between'}:
+            negative_edgelist = torch.cat([
+                torch.stack([positive_heads, torch.tensor(neg_tails_1, dtype=torch.long)]),
+                torch.stack([positive_heads, torch.tensor(neg_tails_2, dtype=torch.long)]), 
+            ], dim=1).T
         else:
-            if self.split in {'val_between', 'test_between'}:
-                negative_edgelist = torch.cat([
-                    torch.stack([positive_heads, torch.tensor(neg_tails_1, dtype=torch.long)]),
-                    torch.stack([positive_heads, torch.tensor(neg_tails_2, dtype=torch.long)]), 
-                ], dim=1).T
-            else:
-                negative_edgelist = torch.cat([
-                    torch.stack([positive_heads, torch.tensor(neg_tails, dtype=torch.long)]),
-                    torch.stack([torch.tensor(neg_heads, dtype=torch.long), positive_tails]),
-                ], dim=1).T
-            negative_labels = positive_labels.repeat(2)
+            negative_edgelist = torch.cat([
+                torch.stack([positive_heads, torch.tensor(neg_tails, dtype=torch.long)]),
+                torch.stack([torch.tensor(neg_heads, dtype=torch.long), positive_tails]),
+            ], dim=1).T
+        negative_labels = positive_labels.repeat(2)
         
         # NOTE: Make the edges undirected for training
         if self.split == 'train':
@@ -933,44 +883,6 @@ class LongDDIDataCollator:
                 'pos_neg': all_pos_neg_new,
             },
         }
-    
-    def _negative_sampling(
-        self, 
-        positive_edgelist: np.ndarray, 
-        positive_labels: np.ndarray,
-        valid_indices: np.ndarray,
-        other_ground_truth_edgelist: Optional[np.ndarray] = None, 
-        other_ground_truth_labels: Optional[np.ndarray] = None,
-        num_negative_samples_per_pair: Optional[int] = None,
-        negative_sampling_probs: np.ndarray = None
-    ):
-        """ Sample negatives on-the-fly for the training set."""
-        # NOTE: If only generate one negative sample, permutate tail.  Since this is essentially for training only, and the training edges are kept undirected (i.e. bidirectional), we are only sampling 1, not 2, negative pairs for each positive pair, and then **flip** each negative to still keep the pos:neg = 1:2 (and keep the data consistent for different encodings used for head and tail during training).
-        if num_negative_samples_per_pair == 2:
-            heads, tails, neg_heads, neg_tails = structured_negative_sampling_multilabel(
-                edge_index=positive_edgelist.T, 
-                label=positive_labels, 
-                valid_negative_nodes=valid_indices, 
-                other_ground_truth_edge_index=other_ground_truth_edgelist.T, 
-                other_ground_truth_label=other_ground_truth_labels, 
-                num_nodes=None, 
-                contains_neg_self_loops=False, 
-                two_sided=True,
-                probs=negative_sampling_probs
-            )
-            positive_heads = positive_edgelist[:, 0]
-            positive_tails = positive_edgelist[:, 1]
-            negative_edgelist = torch.cat([
-                torch.stack([torch.tensor(positive_heads, dtype=torch.long), torch.from_numpy(neg_tails).long()]),
-                torch.stack([torch.from_numpy(neg_heads).long(), torch.tensor(positive_tails, dtype=torch.long)]),
-            ], dim=1).T
-            negative_labels = torch.from_numpy(positive_labels).long().repeat(2)
-        elif num_negative_samples_per_pair == 1:
-            raise NotImplementedError  # not supported
-        else:
-            raise NotImplementedError
-        
-        return negative_edgelist, negative_labels
 
 
 class LongDDIAllDatasetsDataCollator:
@@ -991,8 +903,6 @@ class LongDDIAllDatasetsDataCollator:
             path_base: Path to the directory containing the edgelist and adjmat.
             split: One of ["train", "val", "test", "val_within", "test_within", "val_between", "test_between"].
             split_method: One of ["ddi_centric", "drug_centric_hard", "drug_centric_easy"]. 
-            num_negative_samples_per_pair: If None, don't sample negatives on-the-fly. Otherwise, sample this many negatives for each positive pair for the training set (still NO sampling for evaluation sets!). Only implemented for num = 1 and 2. Default is 1 since now we are **not** condensing the undirected edgelist.
-            negative_sampling_probs_type: The type of probability distribution to use for sampling. Choose from ['uniform', 'degree', 'degree_w2v']. (default: `uniform`)
             device: Device to load the data to.
         """
         self.num_labels = num_labels
@@ -1200,8 +1110,6 @@ class SingleDrugDataCollator:
             path_base: Path to the directory containing the edgelist and adjmat.
             split: One of ["train", "val", "test", "val_within", "test_within", "val_between", "test_between"].
             split_method: One of ["ddi_centric", "drug_centric_hard", "drug_centric_easy"]. 
-            num_negative_samples_per_pair: If None, don't sample negatives on-the-fly. Otherwise, sample this many negatives for each positive pair for the training set (still NO sampling for evaluation sets!). Only implemented for num = 1 and 2. Default is 1 since now we are **not** condensing the undirected edgelist.
-            negative_sampling_probs_type: The type of probability distribution to use for sampling. Choose from ['uniform', 'degree', 'degree_w2v']. (default: `uniform`)
             device: Device to load the data to.
         """
         self.num_labels = num_labels

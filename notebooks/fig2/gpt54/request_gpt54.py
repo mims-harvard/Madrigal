@@ -2,8 +2,8 @@
 
 Request: Azure OpenAI Chat Completions, deployment gpt-5.4, API version 2025-04-01-preview,
 system and user messages below, temperature 0, at most 16 output tokens, log-probabilities with the
-five most likely alternatives. No reasoning_effort is sent, so the model default applies (none for
-GPT-5.4). No tools are sent.
+five most likely alternatives. The model default of reasoning_effort applies (none for GPT-5.4);
+the request defines no tools.
 Score: the first returned token whose text begins with Yes or No; p_yes = exp(logprob) if it is Yes
 and 1 - exp(logprob) if it is No.
 

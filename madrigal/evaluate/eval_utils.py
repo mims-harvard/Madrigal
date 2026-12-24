@@ -32,9 +32,7 @@ MODALITY2NUMBER_LIST.update({
 })
 FINETUNE_MODE_MODEL_SELECTION_EVAL_TYPE_BETWEEN_MAP = {
     'ablation_str_str':'str_str', 
-    'ablation_kg_kg_subset':'kg_kg', 
     'ablation_kg_kg_padded':'kg_kg', 
-    'ablation_cv_cv_padded': 'cv_cv',
     'ablation_tx_tx_padded': 'tx_tx',
     'ablation_str_random_str+kg_full_sample':'str_full', 
     'ablation_str_random_str+cv_full_sample':'str_full',
@@ -51,9 +49,7 @@ FINETUNE_MODE_MODEL_SELECTION_EVAL_TYPE_BETWEEN_MAP = {
 }
 FINETUNE_MODE_MODEL_SELECTION_EVAL_TYPE_WITHIN_MAP = {
     'ablation_str_str':'str_str', 
-    'ablation_kg_kg_subset':'kg_kg', 
     'ablation_kg_kg_padded':'kg_kg', 
-    'ablation_cv_cv_padded': 'cv_cv',
     'ablation_tx_tx_padded': 'tx_tx',
     'ablation_str_random_str+kg_full_sample':'full_full', 
     'ablation_str_random_str+cv_full_sample':'full_full',
@@ -70,9 +66,7 @@ FINETUNE_MODE_MODEL_SELECTION_EVAL_TYPE_WITHIN_MAP = {
 }
 FINETUNE_MODE_MODEL_SELECTION_EVAL_TYPE_MAP = {
     'ablation_str_str':'str_str', 
-    'ablation_kg_kg_subset':'kg_kg',
     'ablation_kg_kg_padded':'kg_kg', 
-    'ablaiton_cv_cv_padded': 'cv_cv',
     'ablation_tx_tx_padded': 'tx_tx',
     'ablation_str_random_str+kg_full_sample':'full_full', 
     'ablation_str_random_str+cv_full_sample':'full_full',
@@ -90,7 +84,6 @@ FINETUNE_MODE_MODEL_SELECTION_EVAL_TYPE_MAP = {
 FINETUNE_MODE_ABLATION_FULL_UNAVAIL_MAP = {
     "ablation_str_str": list(range(1, NUM_MODALITIES)),
     "ablation_kg_kg_padded": [i for i in range(0, NUM_NON_TX_MODALITIES) if NON_TX_MODALITIES[i] != 'kg'] + [i + NUM_NON_TX_MODALITIES for i in range(len(CELL_LINES))],
-    "ablation_cv_cv_padded": [i for i in range(0, NUM_NON_TX_MODALITIES) if NON_TX_MODALITIES[i] != 'cv'] + [i + NUM_NON_TX_MODALITIES for i in range(len(CELL_LINES))],
     "ablation_tx_tx_padded": list(range(0, NUM_NON_TX_MODALITIES)),
     "ablation_str_random_str+kg_full_sample": [i for i in range(0, NUM_NON_TX_MODALITIES) if not NON_TX_MODALITIES[i] in {'str', 'kg'}] + [i + NUM_NON_TX_MODALITIES for i in range(len(CELL_LINES))],
     "ablation_str_random_str+cv_full_sample": [i for i in range(0, NUM_NON_TX_MODALITIES) if not NON_TX_MODALITIES[i] in {'str', 'cv'}] + [i + NUM_NON_TX_MODALITIES for i in range(len(CELL_LINES))],
@@ -209,8 +202,6 @@ def get_full_evaluate_mask_for_finetune_mode(finetune_mode, head_or_tail_masks_b
         head_or_tail_masks[:, FINETUNE_MODE_ABLATION_FULL_UNAVAIL_MAP[finetune_mode]] = True
         if 'kg_kg' in finetune_mode:
             head_or_tail_masks[:, 1] = False
-        elif 'cv_cv' in finetune_mode:
-            head_or_tail_masks[:, 2] = False
         elif 'tx_tx' in finetune_mode:
             head_or_tail_masks[:, 3:] = False
 

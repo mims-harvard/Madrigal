@@ -115,8 +115,6 @@ def create_parser(stage: str):
         parser.add_argument('--task', type=str, default='multilabel', help='Classification task', choices=['binary', 'multiclass', 'multilabel'])
         parser.add_argument('--num_epochs', type=int, default=600, help='epoch num')
         parser.add_argument('--batch_size', type=int, default=None, help='batch size')
-        parser.add_argument('--num_negative_samples_per_pair', type=int, default=None, help='number of negative samples per positive sample during training')  # NOTE: None here means using fixed negatives, i.e. negatives are not sampled during training on-the-fly.
-        parser.add_argument('--negative_sampling_probs_type', type=str, default='uniform', help='negative sampling probability distribution type', choices=['uniform', 'degree', 'degree_w2v'])
         
         parser.add_argument('--structure_encoder_lr', type=float, default=1e-4, help='learning rate for structure encoder')
         parser.add_argument('--kg_encoder_lr', type=float, default=1e-4, help='learning rate for KG encoder')
@@ -134,9 +132,7 @@ def create_parser(stage: str):
         parser.add_argument('--checkpoint', type=str, default=None)
         parser.add_argument('--finetune_mode', type=str, default='str_random_sample', help='Conduct subset sampling in training', choices=[
             'ablation_str_str', 
-            'ablation_kg_kg_subset', 
             'ablation_kg_kg_padded', 
-            'ablation_cv_cv_padded', 
             'ablation_tx_tx_padded',
             'ablation_str_random_str+kg_full_sample', 
             'ablation_str_random_str+cv_full_sample',

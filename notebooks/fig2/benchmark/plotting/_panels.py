@@ -1,17 +1,19 @@
 """Reusable horizontal-bar panel used by the Fig. 2 composite and its supplements.
 
-One drawing routine, so the main figure and the supplementary figures cannot
-drift apart. The conventions it enforces:
+One drawing routine for the main figure and the supplementary figures. The
+conventions it enforces:
 
-* Horizontal bars starting at the axis floor (0.40), not zero.
-* The exact mean printed to three decimals in WHITE inside its own bar,
+* Horizontal bars starting at the axis floor (0.40).
+* The exact mean printed to three decimals in white inside its own bar,
   right-aligned just short of the bar end. Where a bar is too short to hold the
   string the number moves outside, past the error bar, and switches to dark ink
-  because it is then sitting on the page rather than on a fill.
+  because it then sits on the page background.
 * A **one-sided** error bar, drawn from the bar end outward over +1 s.d. only.
   Keeping it entirely outside the bar is what stops it colliding with the
   printed number.
-* Methods with no results draw nothing at all and keep an ordinary tick label.
+* Methods without results draw no bar and keep their tick label.
+* Optionally one dot per training run on every bar (`runs`), above the bar and its
+  error bar and below the printed number, with a seeded vertical jitter (`DotJitter`).
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from __future__ import annotations
 from typing import Dict, Mapping, Sequence, Tuple
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 from _common import (
@@ -28,6 +31,48 @@ from _common import (
 # A bar must be at least this many axis-fractions longer than the printed string
 # for the number to sit inside it comfortably.
 INSIDE_MARGIN_FRAC = 0.055
+
+# Dots, one per training run, drawn when a caller passes `runs` to hbar_panel.
+DOT_DIAMETER_PT = 1.6       # diameter in points
+DOT_FILL = "#1a1a1a"        # fill of the dots
+DOT_EDGE_COLOR = "white"    # edge colour of the dots
+DOT_EDGE_WIDTH_PT = 0.3     # edge width in points
+JITTER_FRACTION = 0.25      # vertical jitter: uniform within +- this fraction of the bar thickness
+SEED_FIG2 = 20261223        # seed of the jitter of Fig. 2c and 2d (one stream: 2c, then 2d)
+SEED_SUPP = 150             # seed of the jitter of Supplementary Fig. S3 (one stream: a, then b)
+Z_DOTS = 4.5                # drawing order inside a panel: bar 2, error bar 4, dots 4.5, value labels 5, brackets and marks 6
+
+
+class DotJitter:
+    """Seeded vertical offsets of the dots, drawn from one stream.
+
+    A figure takes the offsets of all its dots from one stream, one block of draws per bar, panel after panel.
+    Fig. 2c and 2d share the stream of SEED_FIG2 (2c first); Supplementary Fig. S3 a and b share the stream of
+    SEED_SUPP (a first). Pass one DotJitter to the builders in that order. Inside a panel the bars follow `order`
+    and inside a bar the runs follow `_common.bar_runs`. An offset is a fraction of the bar thickness, uniform in
+    +-JITTER_FRACTION, positive upward on the page.
+    """
+
+    def __init__(self, seed: int) -> None:
+        self._rng = np.random.default_rng(seed)
+
+    def draw(self, n: int) -> np.ndarray:
+        """Offsets of the n runs of the next bar."""
+        return self._rng.uniform(-JITTER_FRACTION, JITTER_FRACTION, size=n)
+
+
+def _draw_dots(ax: plt.Axes, y: float, bar_h: float, values: Sequence[float],
+               jitter: DotJitter | None, method: str) -> None:
+    """One dot per run at x = the run's value and y = the bar centre plus that run's jitter."""
+    if jitter is None:
+        raise ValueError("dots need a seeded jitter: pass jitter=DotJitter(seed) together with runs")
+    values = np.asarray(values, dtype=float)
+    up = jitter.draw(len(values))          # fractions of the bar thickness, positive upward on the page
+    # The y axis of a panel is inverted (first bar on top), so an upward offset is a smaller y.
+    # The label of the collection names the bar that its dots belong to.
+    ax.scatter(values, y - up * bar_h, s=DOT_DIAMETER_PT ** 2, marker="o", facecolors=DOT_FILL,
+               edgecolors=DOT_EDGE_COLOR, linewidths=DOT_EDGE_WIDTH_PT, zorder=Z_DOTS,
+               clip_on=False, label=method)
 
 
 def _text_width_frac(ax: plt.Axes, text: str, fontsize: float) -> float:
@@ -62,11 +107,18 @@ def hbar_panel(
     label_stride: int | None = None,
     major: float = 0.1,
     minor: float = 0.025,
+    runs: Mapping[str, Sequence[float]] | None = None,
+    jitter: DotJitter | None = None,
 ) -> None:
     """Draw one dataset x split x metric panel of horizontal bars.
 
     `table` is indexed by method name with `mean` and `std` columns; NaN rows
-    are methods whose results are not in yet and are skipped.
+    are methods without results and are skipped.
+
+    `runs` maps a method name to the per-run values of its bar (`_common.bar_runs`).
+    When it is given, one dot per run is drawn at x = the value and y = the bar centre
+    plus the offset that `jitter` (a DotJitter) draws for that run. Without `runs`
+    no dot is drawn.
     """
     lo, hi = xlim
     ax.set_axisbelow(True)
@@ -102,7 +154,7 @@ def hbar_panel(
         if method not in table.index:
             continue
         mean = table.at[method, "mean"]
-        if pd.isna(mean):                      # results not in yet
+        if pd.isna(mean):                      # no results
             continue
         std = float(table.at[method, "std"])
         y = positions[method]
@@ -118,28 +170,30 @@ def hbar_panel(
             ax.plot([mean + std, mean + std], [y - bar_h * 0.30, y + bar_h * 0.30],
                     color=INK_SECONDARY, linewidth=0.5, zorder=4)
 
+        # One dot per training run, above the bar (zorder 2) and its error bar (4)
+        # and below the printed value (5), so that the number stays readable.
+        if runs is not None and method in runs:
+            _draw_dots(ax, y, bar_h, runs[method], jitter, method)
+
         if not show_value_labels:
             continue
 
         label = f"{mean:.3f}"
         need = _text_width_frac(ax, label, value_fs) * (hi - lo)
         if (mean - lo) > need + 2 * pad_frac:
-            # Inside the bar: white. Every fill in the palette clears 3:1
-            # against white text, which is the constraint that set the greys.
+            # Inside the bar: white. Every fill in the palette has >= 3:1
+            # contrast with white text.
             ax.text(mean - pad_frac, y, label, ha="right", va="center",
                     fontsize=value_fs, color=SURFACE, zorder=5)
         else:
             ax.text(mean + std + 1.8 * pad_frac, y, label, ha="left", va="center",
                     fontsize=value_fs, color=INK_SECONDARY, zorder=5)
 
-    # Significance annotation: the conventional p-value bracket, rotated for
-    # horizontal bars. The mark itself is set vertically (rotation=90) so it needs
-    # only a hairline of horizontal room beside the bracket. rotation=-90 reads
-    # top-to-bottom; the offset keeps the glyphs clear of the connector line. A vertical connector spans our row and the strongest
-    # baseline's row, with short ticks turning back toward each bar, and the mark
-    # set at the midpoint. clip_on=False lets it run into the inter-column gutter
-    # on the panels where the bar nearly fills the axis, rather than shortening
-    # every bar to reserve a lane that only two panels need.
+    # Significance annotation: a p-value bracket rotated for horizontal bars. A vertical
+    # connector spans the Madrigal row and the strongest baseline's row, with short ticks
+    # turning back toward each bar; the mark, rotated by -90 degrees, sits at the midpoint.
+    # clip_on=False lets the annotation run into the gutter between columns on panels
+    # where a bar nearly fills the axis.
     if annotation and annotate_row and annotate_row in positions:
         def _bar_end(method: str) -> float | None:
             if method not in positions or method not in table.index:
@@ -177,10 +231,9 @@ def _thin_xticklabels(ax: plt.Axes, *, min_gap_in: float = 0.035,
                       drop_last: bool = False, stride: int | None = None) -> None:
     """Blank out major tick labels that would touch their neighbour.
 
-    The tick marks stay dense; only the numbers thin out. Which labels survive
-    depends on the panel width, so it is measured rather than hard-coded - the
-    same routine serves a 0.40-0.90 axis in the main figure and a wider
-    0.40-1.00 axis in the supplements.
+    The tick marks are kept and the labels are thinned. Which labels survive
+    depends on the panel width and is measured; the same routine serves the
+    0.40-0.90 axis of the main figure and the 0.40-1.00 axis of the supplements.
     """
     fig = ax.figure
     fig.canvas.draw()
@@ -195,9 +248,7 @@ def _thin_xticklabels(ax: plt.Axes, *, min_gap_in: float = 0.035,
 
     keep = [False] * len(labels)
     if stride:
-        # A caller-fixed stride keeps every panel in a figure labelled the same
-        # way; adaptive thinning alone would label wide panels more densely
-        # than narrow ones, which reads as a mistake.
+        # A fixed stride labels every panel of a figure in the same way.
         for i in range(0, len(labels), stride):
             keep[i] = bool(texts[i])
     else:
@@ -220,9 +271,8 @@ def group_brackets(ax: plt.Axes, spans, *, gap_in: float = 0.05,
                    label_gap_in: float = 0.035, fontsize: float = 5.4) -> None:
     """Vertical bracket + rotated label, placed left of the y tick labels.
 
-    The offset is measured from the rendered tick labels rather than assumed,
-    so the bracket never lands on top of a method name however wide the labels
-    or however narrow the panel.
+    The offset is measured from the rendered tick labels, so the bracket stays
+    clear of the method names.
     """
     fig = ax.figure
     fig.canvas.draw()

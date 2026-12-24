@@ -8,7 +8,6 @@ channels:
   - pyg
 dependencies:
   - bs4=4.11.1
-  - cudatoolkit=11.7
   - dataclasses=0.8
   - gudhi=3.0.0
   - ipykernel=6.14.0
@@ -29,7 +28,8 @@ dependencies:
   - packaging=22
   - pillow=9.0.1
   - python=3.8.19
-  - pytorch=1.13.1
+  - pytorch::pytorch=1.13.1=py3.8_cuda11.7_cudnn8.5.0_0
+  - pytorch::pytorch-cuda=11.7
   - requests=2.28.1
   - pip:
       - aiohttp==3.10.11
@@ -49,6 +49,7 @@ dependencies:
       - jsonpickle==1.5.2
       - lifelines==0.27.8
       - matplotlib==3.6.3
+      - lmdb==1.6.2
       - networkx==3.1
       - ninja==1.10.2.3
       - numba==0.57.0
@@ -57,7 +58,7 @@ dependencies:
       - pandas==2.0.1
       - plotly==6.0.0
       - prince==0.13.0
-      - PyComplexHeatmap
+      - PyComplexHeatmap==1.8.5
       - pygtop==2.1.5
       - python-dotenv==1.0.1
       - python-louvain==0.16
@@ -76,9 +77,9 @@ dependencies:
       # PyG extensions are built per PyTorch/CUDA combination; change this index to match yours
       # (see "Adapting the environment" in README.md).
       - --find-links https://data.pyg.org/whl/torch-1.13.0+cu117.html
-      - pyg-lib==0.3.1
+      - pyg-lib==0.3.1+pt113cu117
       - torch-scatter==2.0.9
-      - torch-cluster==1.6.0
+      - torch-cluster==1.6.0+pt113cu117
       - torchdrug==0.2.1
       - torchmetrics==0.11.4
       - tqdm==4.64.1

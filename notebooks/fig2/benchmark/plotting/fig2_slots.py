@@ -1,25 +1,21 @@
-"""The two Figure 2 panels, sized to the blank slots in the existing layout.
+"""The two Figure 2 panels built from the benchmark tables.
 
-Figure 2 already has the split schematic in the upper left and the three
-similarity / outcome panels along the bottom. Two slots are free:
+Figure 2 contains the split schematic in the upper left and the three
+similarity / outcome panels along the bottom. Two slots hold the panels built here:
 
-  fig2_panel_ablations     ~94 x 43 mm, the upper-right slot beside the
-                           schematic. Madrigal against its three ablated
-                           variants, one row block per dataset, three metric
-                           columns, split-by-drugs (targets). The split is not
-                           named on the panel - that belongs in the caption.
+  fig2_panel_b             95 x 75 mm (S_W x S_H), the upper-right slot beside the
+                           schematic. Rank counts of the nine methods on top; below
+                           them Madrigal against its three ablated variants, one row
+                           block per dataset, three metric columns, split-by-drugs
+                           (targets). The caption names the split.
 
   fig2_panel_benchmark     ~179 x 80 mm, the full-width band across the middle.
                            Madrigal against every published baseline: one row
                            block per split (ATC, then targets), nine method
                            slots each, six columns of dataset x metric.
 
-Nine method slots need the full width to keep the printed values inside their
-bars, so the benchmark takes the band; four ablation variants fit the narrow
-slot comfortably.
-
 The wide grid used by the band is shared with the supplementary figures in
-supp_figures.py, so the two cannot drift apart.
+supp_figures.py.
 """
 
 from __future__ import annotations
@@ -36,11 +32,13 @@ from _common import (  # noqa: E402
     PENDING,
     GRIDLINE, INK, INK_SECONDARY, MAIN_XLIM, METRICS, MODEL_COLOR, OURS,
     RANK_REST, RANK_TOP3, SHOW_SIG_MARKS, SPLIT_TITLE, SURFACE, abl_cell,
-    axis_positions, cell,
-    load_ablations, load_long, load_runs, save, set_style, significance,
-    with_ranks,
+    axis_positions, bar_runs, cell,
+    load_ablation_runs, load_ablations, load_long, load_runs, save, set_style,
+    significance, with_ranks,
 )
-from _panels import group_brackets, hbar_panel, simple_positions  # noqa: E402
+from _panels import (  # noqa: E402
+    SEED_FIG2, DotJitter, group_brackets, hbar_panel, simple_positions,
+)
 
 MAIN_SPLIT = "targets"
 
@@ -60,21 +58,18 @@ FIG_W = 7.09               # 180 mm double column
 
 
 # --------------------------------------------------------------------------- #
-# Upper-right slot: ablations stacked over a rank summary.
+# Upper-right slot: rank summary stacked over the ablations.
 #
-# The slot is about 68 x 72 mm - taller and narrower than the ablation block
-# alone needs, so the two share it. Change S_W / S_H if the real slot differs;
-# everything else is derived from them.
+# Change S_W / S_H to resize the slot; everything else is derived from them.
 # --------------------------------------------------------------------------- #
-S_W, S_H = 3.74, 2.95       # 95 x 75 mm - the free block right of panel a.
-                            # These two are the only knobs; the rank block's
-                            # row pitch is derived so the stack fills S_H.
+S_W, S_H = 3.74, 2.95       # 95 x 75 mm, the block right of panel a. The row pitch
+                            # of the rank block is derived so that the stack fills S_H.
 
 A_LEFT = 0.78               # "Struc. only w/o CL" is the widest row label
 A_COL_GAP = 0.14
 A_HDR_METRIC = 0.14
 A_HDR_BLOCK = 0.128
-A_TICKS = 0.14   # the tick labels need ~0.09 in; the rest was dead space
+A_TICKS = 0.14   # the tick labels need ~0.09 in
 A_BLOCK_GAP = 0.05
 A_PITCH = 0.118
 
@@ -83,16 +78,16 @@ R_LEFT = 0.78
 R_HDR = 0.155
 R_TICKS = 0.20
 R_PAD = 0.32
-R_BAR_H = 0.80         # of the row pitch; nine rows now share the block
+R_BAR_H = 0.80         # of the row pitch; nine rows share the block
 R_GUTTER = 1.17        # x range as a multiple of 24 - the rest is the label column
 
 
 def _ablation_height():
     """Total vertical extent _ablation_block consumes, in inches.
 
-    Mirrors the loop below exactly: one metric header, then per dataset a block header plus the
-    bars, with a gap between datasets and the tick row underneath. Needed because the rank block
-    is now drawn FIRST (on top) and must know how much room to leave beneath it.
+    One metric header, then per dataset a block header plus the bars, with a gap between datasets
+    and the tick row underneath. The rank block is drawn first and uses this height to leave room
+    beneath it.
     """
     positions = simple_positions(list(ABLATIONS))
     block_h = ((max(positions.values()) - min(positions.values())) + 2 * PAD) * A_PITCH
@@ -101,8 +96,11 @@ def _ablation_height():
             + (n - 1) * A_BLOCK_GAP + A_TICKS)
 
 
-def _ablation_block(fig, frame, split, xlim, fx, fy, top, left, right):
-    """Rows = dataset blocks of four variants, columns = metric. Returns bottom y."""
+def _ablation_block(fig, frame, split, xlim, fx, fy, top, left, right, runs=None, jitter=None):
+    """Rows = dataset blocks of four variants, columns = metric. Returns bottom y.
+
+    With `runs` (per-run frame of the ablations) and `jitter` (a DotJitter) every bar also shows one dot per run.
+    """
     order = list(ABLATIONS)
     positions = simple_positions(order)
     block_h = ((max(positions.values()) - min(positions.values())) + 2 * PAD) * A_PITCH
@@ -128,6 +126,8 @@ def _ablation_block(fig, frame, split, xlim, fx, fy, top, left, right):
                 tick_fs=FS_TICK - 0.3, minor=MINOR, pad_slots=PAD,
                 show_ytick_labels=(mi == 0),
                 show_xtick_labels=(bi == len(DATASETS) - 1),
+                runs=None if runs is None else bar_runs(runs, dataset, split, metric, order),
+                jitter=jitter,
             )
         y = y0 - A_BLOCK_GAP
     return y + A_BLOCK_GAP - A_TICKS
@@ -136,9 +136,8 @@ def _ablation_block(fig, frame, split, xlim, fx, fy, top, left, right):
 def _keep_clear_of(fig, left_text, right_text, gap_in: float = 0.02) -> None:
     """Shrink `left_text` until it ends `gap_in` inches before `right_text` begins.
 
-    Does nothing when the two already clear each other, which is the case in Arial, the face of
-    the published figure. It acts only with a wider fallback face, where the panel title would
-    otherwise run into the "Rank-1 count" column label.
+    With Arial, the face of the published figure, the two texts clear each other. With a wider
+    fallback face the panel title would otherwise run into the "Rank-1 count" column label.
     """
     renderer = fig.canvas.get_renderer()
     gap = gap_in * fig.dpi
@@ -153,13 +152,11 @@ def _keep_clear_of(fig, left_text, right_text, gap_in: float = 0.02) -> None:
 def _rank_block(fig, ranked, fx, fy, top, bottom, left, right):
     """How the 24 dataset x split x metric conditions distribute over ranks.
 
-    The ranks come from with_ranks: the means of the per-run values at full precision, not the three-decimal
-    means printed on the bars (two methods that print the same value are ordered by their unrounded means).
+    The ranks come from with_ranks, which uses the means of the per-run values at full precision; two methods
+    that print the same value are ordered by their unrounded means.
 
-    Ranks 1-3 are the only ones read individually, so they carry the three darkest steps and
-    everything from 4th place down is merged into a single flat tone: with 8 models an 8-step ramp
-    asks the reader to discriminate greys that carry no interpretation. Rows are ordered by
-    rank-1 count, which is the quantity the adjacent column reports.
+    Ranks 1-3 are shown individually and take the three darkest steps; 4th place and below share a single
+    flat tone. Rows are ordered by rank-1 count, the quantity the adjacent column reports.
     """
     max_rank = int(ranked["rank"].max())
     counts = (ranked.pivot_table(index="model", columns="rank", values="mean",
@@ -171,8 +168,7 @@ def _rank_block(fig, ranked, fx, fy, top, bottom, left, right):
                           key=lambda m: tuple(-counts.loc[m, r] for r in range(1, max_rank + 1)))
     counts = counts.loc[ranked_order]
     n = int(counts.iloc[0].sum())
-    # MUFFIN has no results yet but keeps a row, so the panel does not need
-    # re-laying-out when its numbers arrive.
+    # Methods in PENDING keep a row below the ranked ones.
     order = ranked_order + list(PENDING)
 
     span = (len(order) - 1) + 2 * R_PAD
@@ -184,10 +180,8 @@ def _rank_block(fig, ranked, fx, fy, top, bottom, left, right):
 
     ax = fig.add_axes([fx(left), fy(y0), fx(right - left), fy(block_h)])
     ax.set_axisbelow(True)
-    # Each rank is labelled ONCE, in the topmost row whose segment is wide enough to hold the
-    # text. Labelling every wide-enough segment made the numerals look scattered (a rank appeared
-    # or vanished row to row purely on segment width); labelling the first occurrence turns them
-    # into an inline legend read top-to-bottom.
+    # Each rank is labelled once, in the topmost row whose segment is wide enough to hold the
+    # text, so the numerals form an inline legend read top to bottom.
     labelled: set = set()
     for yi, model in enumerate(order):
         if model not in counts.index:
@@ -232,10 +226,14 @@ def _rank_block(fig, ranked, fx, fy, top, bottom, left, right):
     return y0 - R_TICKS
 
 
-def build_panel_b(split=MAIN_SPLIT, xlim=MAIN_XLIM, stem="fig2_panel_b") -> None:
-    """The upper-right slot: rank summary on top, ablations underneath."""
+def build_panel_b(split=MAIN_SPLIT, xlim=MAIN_XLIM, stem="fig2_panel_b", dots=None) -> None:
+    """The upper-right slot: rank summary on top, ablations underneath.
+
+    `dots` is a DotJitter: the ablation bars (Fig. 2c) then also show one dot per training run.
+    """
     frame = load_ablations()
     ranked = with_ranks(load_long())   # ranks on the unrounded means of benchmark_perf_runs.csv; the bars print benchmark_perf.csv
+    runs = load_ablation_runs() if dots is not None else None
 
     fig = plt.figure(figsize=(S_W, S_H))
     fx, fy = lambda v: v / S_W, lambda v: v / S_H
@@ -245,7 +243,7 @@ def build_panel_b(split=MAIN_SPLIT, xlim=MAIN_XLIM, stem="fig2_panel_b") -> None
     # height at the bottom of the figure and give the rank block everything above it.
     abl_top = 0.04 + _ablation_height()
     _rank_block(fig, ranked, fx, fy, S_H - 0.04, abl_top + STACK_GAP, R_LEFT, right)
-    _ablation_block(fig, frame, split, xlim, fx, fy, abl_top, A_LEFT, right)
+    _ablation_block(fig, frame, split, xlim, fx, fy, abl_top, A_LEFT, right, runs=runs, jitter=dots)
 
     print(f"{stem:<32} {S_W * 25.4:.0f} x {S_H * 25.4:.0f} mm")
     save(fig, stem)
@@ -253,12 +251,12 @@ def build_panel_b(split=MAIN_SPLIT, xlim=MAIN_XLIM, stem="fig2_panel_b") -> None
 
 # --------------------------------------------------------------------------- #
 # Wide grid: rows = split blocks, columns = dataset x metric.
-# Used by the benchmark band and by the merged supplementary ablation figure.
+# Used by the benchmark band and by the supplementary ablation figure.
 # --------------------------------------------------------------------------- #
 G_LEFT, G_RIGHT = 0.87, 6.99
 G_COL_GAP = 0.20           # wide enough for a column's last tick label, the
                            # next column's first, and a significance mark
-G_DS_GAP = 0.30            # the next column's first do not touch
+G_DS_GAP = 0.30            # gap between the two dataset groups
 G_HDR_DS = 0.165
 G_HDR_METRIC = 0.145
 G_TICKS = 0.21
@@ -272,8 +270,13 @@ ROTATED_LABEL_MIN_H = 1.05
 
 
 def _grid(table_fn, order, positions, colors, splits, xlim, stem, *,
-          spans=None, left=G_LEFT, right=G_RIGHT, pitch=G_PITCH, marks=None) -> None:
-    """One figure of split blocks x (dataset x metric) columns of horizontal bars."""
+          spans=None, left=G_LEFT, right=G_RIGHT, pitch=G_PITCH, marks=None,
+          runs_fn=None, jitter=None) -> None:
+    """One figure of split blocks x (dataset x metric) columns of horizontal bars.
+
+    With `runs_fn` (cell -> per-run values by method, as table_fn gives means) and `jitter` (a DotJitter)
+    every bar also shows one dot per run. The panels are drawn in the order splits, then datasets, then metrics.
+    """
     block_h = ((max(positions.values()) - min(positions.values())) + 2 * PAD) * pitch
     rotate_split = block_h >= ROTATED_LABEL_MIN_H
 
@@ -309,7 +312,7 @@ def _grid(table_fn, order, positions, colors, splits, xlim, stem, *,
             for mi, metric in enumerate(METRICS):
                 ax = fig.add_axes([fx(col_x(di, mi)), fy(y0), fx(col_w), fy(block_h)])
                 # marks maps the cell to (mark, strongest baseline) so the panel
-                # can bracket our bar against that baseline's bar.
+                # can bracket the Madrigal bar against that baseline's bar.
                 mark_txt, mark_vs = (marks or {}).get((dataset, split, metric),
                                                       (None, None))
                 hbar_panel(
@@ -321,6 +324,8 @@ def _grid(table_fn, order, positions, colors, splits, xlim, stem, *,
                     annotation=mark_txt,
                     annotate_row=OURS,
                     annotate_row2=mark_vs,
+                    runs=None if runs_fn is None else runs_fn(dataset, split, metric),
+                    jitter=jitter,
                 )
                 if di == 0 and mi == 0:
                     if spans:
@@ -345,10 +350,12 @@ def _grid(table_fn, order, positions, colors, splits, xlim, stem, *,
 
 
 def build_benchmark(splits=("atc", "targets"), xlim=MAIN_XLIM,
-                    stem="fig2_panel_benchmark", right=G_RIGHT) -> None:
+                    stem="fig2_panel_benchmark", right=G_RIGHT, dots=None) -> None:
+    """The benchmark band. `dots` is a DotJitter: every bar then also shows one dot per training run."""
     frame = load_long()
     positions, spans = axis_positions()
-    sig = significance(frame, load_runs())
+    runs = load_runs()
+    sig = significance(frame, runs)
     marks = {(r.dataset, r.split, r.metric): (r.mark, r.best_baseline)
              for r in sig.itertuples()}
     for r in sig[sig.split.isin(splits)].itertuples():
@@ -358,26 +365,33 @@ def build_benchmark(splits=("atc", "targets"), xlim=MAIN_XLIM,
               f" p={r.p if r.p == r.p else float('nan'):.4g}  -> {r.mark or 'n/a'}{flag}")
     _grid(lambda d, s, m: cell(frame, d, s, m), list(AXIS_ORDER), positions,
           MODEL_COLOR, splits, xlim, stem, spans=spans, right=right,
-          marks=marks if SHOW_SIG_MARKS else None)
+          marks=marks if SHOW_SIG_MARKS else None,
+          runs_fn=None if dots is None else (lambda d, s, m: bar_runs(runs, d, s, m, AXIS_ORDER)),
+          jitter=dots)
 
 
-def build_ablation_grid(splits, xlim, stem, right=G_RIGHT) -> None:
+def build_ablation_grid(splits, xlim, stem, right=G_RIGHT, dots=None) -> None:
     """Ablations in the wide grid, for the supplement.
 
-    Six dataset x metric columns rather than three, so each bar is about half
-    as long as it was in the old three-column supplement - the extra length
-    was carrying no information.
+    Six dataset x metric columns, so each bar is about half as long as in a
+    three-column grid. `dots` is a DotJitter: every bar then also shows one dot
+    per training run.
     """
     frame = load_ablations()
     order = list(ABLATIONS)
+    runs = load_ablation_runs() if dots is not None else None
     _grid(lambda d, s, m: abl_cell(frame, d, s, m), order, simple_positions(order),
-          ABLATION_COLOR, splits, xlim, stem, right=right)
+          ABLATION_COLOR, splits, xlim, stem, right=right,
+          runs_fn=None if dots is None else (lambda d, s, m: bar_runs(runs, d, s, m, order)),
+          jitter=dots)
 
 
 def main() -> None:
     set_style(7.0)
-    build_panel_b()
-    build_benchmark()
+    # One jitter stream for Fig. 2c and 2d, drawn in the order 2c, then 2d.
+    dots = DotJitter(SEED_FIG2)
+    build_panel_b(dots=dots)
+    build_benchmark(dots=dots)
 
 
 if __name__ == "__main__":

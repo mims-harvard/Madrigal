@@ -98,8 +98,6 @@ def get_data_for_analysis(data_source: str, kg_encoder: str, split_method: str, 
             self.repeat = repeat
             self.kg_sampling_num_neighbors = None
             self.kg_sampling_num_layers = None
-            self.num_negative_samples_per_pair = None
-            self.negative_sampling_probs_type = None
             self.num_workers = 2
         
     args = Args()
@@ -125,8 +123,6 @@ def get_data_for_analysis_all_drugs(data_source: str, kg_encoder: str, split_met
             self.repeat = repeat
             self.kg_sampling_num_neighbors = None
             self.kg_sampling_num_layers = None
-            self.num_negative_samples_per_pair = None
-            self.negative_sampling_probs_type = None
             self.num_workers = 2
             self.first_num_drugs = first_num_drugs
         
@@ -152,8 +148,6 @@ def get_data_for_analysis_all_train(data_source: str, kg_encoder: str, split_met
             self.repeat = repeat
             self.kg_sampling_num_neighbors = None
             self.kg_sampling_num_layers = None
-            self.num_negative_samples_per_pair = None
-            self.negative_sampling_probs_type = None
             self.num_workers = 2
         
     args = Args()

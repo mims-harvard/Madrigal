@@ -149,31 +149,6 @@ def train(train_loader, task, all_kg_data, num_labels, num_epochs, loss_fn_name,
         ddi_labels = ddi_labels[directed_indices_bool]
         ddi_pos_neg_samples = ddi_pos_neg_samples[directed_indices_bool]
     
-    # here we want to avoid reindexing the valid indices
-    elif finetune_mode == "ablation_kg_kg_subset":
-        # remove the head/tail ddi indices that has no kg modality
-        head_valid_indices = torch.where(head_masks_base[:, 1]==0)[0]  # subset of heads that have kg modality
-        tail_valid_indices = torch.where(tail_masks_base[:, 1]==0)[0]  # subset of tails that have kg modality
-        
-        valid_indices_bool = (torch.isin(ddi_head_indices, head_valid_indices) & torch.isin(ddi_tail_indices, tail_valid_indices))  # for the edge list, select only edges where heads and tails are both valid.
-        ddi_head_indices = ddi_head_indices[valid_indices_bool]
-        ddi_tail_indices = ddi_tail_indices[valid_indices_bool]
-        ddi_labels = ddi_labels[valid_indices_bool]
-        ddi_pos_neg_samples = ddi_pos_neg_samples[valid_indices_bool]
-        
-        # get masks 
-        head_masks_base = torch.ones_like(head_masks_base)
-        head_masks_base[:, 1] = 0
-        head_masks_base = head_masks_base.bool()
-        tail_masks_base = head_masks_base
-        
-        # make ddi directed
-        directed_indices_bool = ddi_head_indices < ddi_tail_indices
-        ddi_head_indices = ddi_head_indices[directed_indices_bool]
-        ddi_tail_indices = ddi_tail_indices[directed_indices_bool]
-        ddi_labels = ddi_labels[directed_indices_bool]
-        ddi_pos_neg_samples = ddi_pos_neg_samples[directed_indices_bool]
-    
     elif finetune_mode == "str_full":  # NOTE: will be used as str-str (directed) + str-full (undirected) + full-full (directed)
         head_masks_base = torch.ones_like(head_masks_base)
         head_masks_base[:, 0] = 0
@@ -228,7 +203,7 @@ def train(train_loader, task, all_kg_data, num_labels, num_epochs, loss_fn_name,
             masks_str = masks_str.bool()
             masks_X = torch.stack([subset_masks[torch.randperm(len(subset_masks)-1)[0] + 1] if len(subset_masks)>1 else subset_masks[0] for subset_masks in head_all_subset_masks], dim=0).bool()  # NOTE: We don"t want to retrieve the structure-only mask, so we used the +1 offset ([0, 1, 1, ...] is always the first among all subset masks). Still need to consider adding dummy 0"s for those str_only drugs.
             
-        elif finetune_mode in {"full_full", "ablation_str_str", "ablation_kg_kg_subset"} or "padded" in finetune_mode:
+        elif finetune_mode in {"full_full", "ablation_str_str"} or "padded" in finetune_mode:
             masks_X = head_masks_base
         
         elif finetune_mode in {
@@ -255,7 +230,6 @@ def train(train_loader, task, all_kg_data, num_labels, num_epochs, loss_fn_name,
         if finetune_mode in {
             "full_full", 
             "ablation_str_str", 
-            "ablation_kg_kg_subset", 
         } or "padded" in finetune_mode:
             pred_ddis = torch.sigmoid(model(batch_head, batch_tail, to_device(masks_X, device), to_device(masks_X, device), batch_kg))
             pred_ddis = pred_ddis[ddi_labels, ddi_head_indices, ddi_tail_indices]  # NOTE: ddi indices are already made directed for these cases; in place to reduce GPU memory cost

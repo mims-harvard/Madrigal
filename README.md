@@ -17,27 +17,30 @@ To make predictions for a few drug pairs with the released checkpoints, run [qui
 ## Detailed instructions
 
 ### Installing `madrigal`
-Create the conda environment with `mamba env create -f env_new.yaml`. This takes under an hour (see the [mamba installation guide](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) if you do not have mamba yet). The environment targets CUDA 11.7 and gcc 9.2; for other CUDA or PyTorch versions, see [Adapting the environment](#adapting-the-environment).
-
-Then activate the environment and install the package in editable mode:
+Create the conda environment and install the package in editable mode:
 ```
+mamba env create -f env_new.yaml
 mamba activate madrigal_env
 cd /path/to/Madrigal
 python -m pip install -e .
 ```
+Building the environment takes about an hour (see the [mamba installation guide](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) if you do not have mamba yet). It targets Python 3.8, PyTorch 1.13.1 with CUDA 11.7 and gcc 9.x. For other CUDA or PyTorch versions, see [Adapting the environment](#adapting-the-environment).
+
 Check the install:
 ```
 python -c "import madrigal; print('Imported')"
 ```
 
 ### Adapting the environment
-`env_new.yaml` uses PyTorch 1.13.1, which needs CUDA below 12.0, and installs the PyTorch Geometric extensions (`pyg-lib`, `torch-scatter`, `torch-cluster`) from a wheel index built for CUDA 11.7. To install for other versions:
+`env_new.yaml` uses PyTorch 1.13.1 built for CUDA 11.7, and installs the PyTorch Geometric extensions (`pyg-lib`, `torch-scatter`, `torch-cluster`) from a wheel index built for the same PyTorch and CUDA combination. To install for other versions:
 
 1. Check your PyTorch and CUDA versions: `python -c "import torch; print(torch.__version__, torch.version.cuda)"`.
 2. Point the `--find-links` line in `env_new.yaml` to the matching index, for example `https://data.pyg.org/whl/torch-2.1.0+cu121.html`. All indices are listed at [data.pyg.org/whl](https://data.pyg.org/whl/).
-3. Update `pytorch` and `cudatoolkit` in the conda section to match. If the three extensions have no build for your versions, remove their version pins.
+3. Update `pytorch::pytorch` (remove the build string) and `pytorch::pytorch-cuda` in the conda section to match, and change the `+pt113cu117` suffix of the `pyg-lib` and `torch-cluster` pins to the suffix of your index. If the three extensions have no build for your versions, remove their version pins.
 
-With CUDA 12 or later, `pytorch=2.1.0` with `pytorch-geometric<2.4.0` also works; we tested it with CUDA 12.8 and gcc 14.2. `env_locked_linux64.yaml` has the full environment we used for the paper.
+With CUDA 12 or later, `pytorch=2.1.0` with `pytorch-geometric<2.4.0` also works; we tested it with CUDA 12.8 and gcc 14.2.
+
+`env_cu124.yaml` creates an environment with PyTorch 2.5.1 built for CUDA 12.4 (Python 3.10; gcc 9 or newer is needed when the code runs), for systems without CUDA 11.7 or PyTorch 1.13.1: `mamba env create -f env_cu124.yaml`.
 
 ### Setting up data and checkpoint directories
 The data and checkpoints on Dataverse are organized as the code expects:
@@ -61,6 +64,7 @@ Madrigal_Data (BASE_DIR)
 |  |  |-- DrugBank/checkpoint_1000.pt, TWOSIDES/checkpoint_1000.pt (modality alignment)
 |  |-- DrugBank
 |  |  |-- split_by_pairs/all_train_seed{0,1,2,42,99} (fine-tuned on all DrugBank outcomes; used for inference)
+|  |  |-- split_by_pairs/normalized_ranks_by_outcome (prediction scores, one file per outcome; joined by scripts/get_normalized_ranks.py)
 |  |  |-- split_by_drugs_random/{madrigal,no_pretrain,structure_only_no_pretrain}_seed42 (used in the Fig. 2 notebooks)
 |  |-- TWOSIDES
 |  |  |-- split_by_pairs/all_train_seed{0,1,2,42,99} (fine-tuned on all TWOSIDES outcomes)
@@ -90,6 +94,8 @@ Analyses in the paper:
 | [fig1_pretrained_embeds](notebooks/fig1/fig1_pretrained_embeds.ipynb) | UMAP of modality-specific embeddings before and after modality alignment (Fig. 1d) | Dataverse |
 | [fig2_model_analyses](notebooks/fig2/fig2_model_analyses.ipynb) | Test performance as a function of similarity to training drugs (Fig. 2e,f) | Dataverse |
 | [fig2_modality_ablations](notebooks/fig2/fig2_modality_ablations.ipynb) | Outcome-stratified performance of Madrigal and its ablations, and performance by available modalities (Fig. 2g) | Dataverse |
+| [fig2_benchmark](notebooks/fig2/benchmark/) | Benchmark of Madrigal and eight existing methods, and Madrigal's ablations, drawn from per-run test metrics (Fig. 2b-d, Supplementary Fig. S3) | Included in the folder |
+| [fig2_gpt54](notebooks/fig2/gpt54/) | GPT-5.4 benchmark: request and scoring code; the prediction table and metrics are in the Dataverse folder `llm_benchmark/gpt54/` | Dataverse |
 | [fig3_self_combo](notebooks/fig3/fig3_self_combo.ipynb) | Organ-specific adverse effects of individual drugs vs. FDA concern levels (Fig. 3a-c) | Dataverse |
 | [fig3_transporter_mediated_ddis](notebooks/fig3/fig3_transporter_mediated_ddis.ipynb) | Transporter-, carrier-, and enzyme-mediated DDIs (Fig. 3d-h) | Dataverse, prediction scores |
 | [fig4_clinical_trials_combos](notebooks/fig4/fig4_clinical_trials_combos.ipynb) | Comparison with adverse event data from clinical trials (Fig. 4b) | Dataverse, ToolUniverse |
@@ -100,13 +106,14 @@ Analyses in the paper:
 | [fig6_clinical_validation_dfci](notebooks/fig6/fig6_clinical_validation_dfci.ipynb) | Adverse events in the DFCI oncology cohort; [`dfci_patient_prediction_per_run.py`](notebooks/fig6/dfci_patient_prediction_per_run.py) computes the patient-level AUROCs (Fig. 5i, Supplementary Table S18) | Dataverse (the patient-level data are not distributed) |
 | [discussions_proteomics_analysis](notebooks/discussions/discussions_proteomics_analysis.ipynb) | Correlation with proteomics data (Supplementary Fig. S9) | Dataverse |
 | [discussions_combomatch](notebooks/discussions/discussions_combomatch.ipynb) | Predictions for ComboMATCH drug pairs (Supplementary Fig. S9) | Dataverse, prediction scores |
+| [figure_code](figure_code/) | Bar panels with one dot per run (Fig. 5b,h,i; Supplementary Fig. S4a, S8b), box panels (Fig. 2e, 3a-c, 4c; Supplementary Fig. S5, S9) and the interval panel (Fig. 2f), drawn from the Source Data sheets | Source Data (CSV sheets) |
 | [LM_decoder](LM_decoder/) | Language-model decoder over textual outcome descriptions (Supplementary Fig. S10) | Dataverse |
 
 ### Requirements
 - [Harvard Dataverse](https://doi.org/10.7910/DVN/ZFTW3J): processed data, raw data used in the analyses, and model checkpoints.
-- [Prediction scores](https://drive.google.com/file/d/1_TuoEoAthaZJe93b3zlxmwP88csEQ9sQ/view?usp=sharing): precomputed prediction scores for all DrugBank outcomes and drug pairs (80 GB). Place the file at `model_output/DrugBank/split_by_pairs/DrugBank_drugs_normalized_ranks.npy`, or regenerate it with `generate_embeddings.ipynb`.
+- Prediction scores: precomputed scores for all DrugBank outcomes and drug pairs (shape 158 x 11,607 x 11,607, about 85 GB). Dataverse holds them as 158 files, one per outcome, in `model_output/DrugBank/split_by_pairs/normalized_ranks_by_outcome/`. Run `python scripts/get_normalized_ranks.py --base-dir /path/to/Madrigal_Data/` to download these files, check their checksums, and write `model_output/DrugBank/split_by_pairs/DrugBank_drugs_normalized_ranks.npy`, the file the notebooks read. It needs about 170 GB of free disk space; `--delete-parts` removes the 158 files afterwards. Alternatively, regenerate the array with `generate_embeddings.ipynb`.
 - [ToolUniverse](https://github.com/mims-harvard/ToolUniverse): used to retrieve clinical trial adverse event data.
-- Arial: the figure code loads it from `notebooks/arial.ttf`. Add a copy there to reproduce the figure fonts.
+- Arial: the figure code loads it from `notebooks/arial.ttf`. Add a copy there to reproduce the figure fonts. The scripts in `figure_code/` and the plotting code of the Fig. 2 benchmark read the path from the environment variable `MADRIGAL_ARIAL_TTF` instead.
 
 ## 🛠️ Training
 

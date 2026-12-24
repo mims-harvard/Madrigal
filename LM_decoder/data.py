@@ -11,7 +11,6 @@ from torch_geometric.data import HeteroData
 from torchdrug.data import PackedMolecule
 from madrigal.utils import CELL_LINES
 from madrigal.data.data_utils import (
-    structured_negative_sampling_multilabel,
     sample_kg_data,
     remove_edges_attached_to_nodes,
 )
@@ -123,8 +122,6 @@ class BatchedDDIDataCollator:
             path_base: Path to the directory containing the edgelist and adjmat.
             split: One of ["train", "val", "test", "val_within", "test_within", "val_between", "test_between"].
             split_method: One of ["ddi_centric", "drug_centric_hard", "drug_centric_easy"]. 
-            num_negative_samples_per_pair: If None, don't sample negatives on-the-fly. Otherwise, sample this many negatives for each positive pair for the training set (still NO sampling for evaluation sets!). Only implemented for num = 1 and 2. Default is 1 since now we are **not** condensing the undirected edgelist.
-            negative_sampling_probs_type: The type of probability distribution to use for sampling. Choose from ['uniform', 'degree', 'degree_w2v']. (default: `uniform`)
             device: Device to load the data to.
         """
         
@@ -142,9 +139,6 @@ class BatchedDDIDataCollator:
 
         # prepare modality masks
         self.drug_metadata = drug_metadata
-
-        # if needs negative sampling on-the-fly
-        # NOTE: In this case, split == 'train'. Also note that for train set, we theoretically shouldn't know the val/test edges, so we cannot filter them out when negative sampling, i.e. valid indices and ground truth edgelist should both come from only the train edgelist
 
     def __call__(self, batch: List[Tuple]):
         """

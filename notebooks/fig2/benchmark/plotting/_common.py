@@ -1,20 +1,18 @@
 """Shared data, palette and style for the Fig. 2 benchmark panels.
 
-Every variant script imports from here so all candidates plot identical numbers
-with identical typography and identical colour assignments.
+Every plotting script imports from here, so all panels use the same numbers,
+typography and colours.
 
-Design rules baked in here
---------------------------
+Design rules
+------------
 * Methods sit on the x axis grouped by input modality, in the order the
   manuscript introduces them (Methods, "Benchmarking Against Existing Methods").
-* Only Madrigal carries a hue. Baselines are a two-step neutral ramp so they
-  recede: light = structure only, mid = multimodal. Validated as an ordinal ramp
-  (monotone lightness, adjacent dL >= 0.06, light end 2.13:1 on white).
-* Every method in MODELS now has results; PENDING is empty. GPT-5.4, Graph
-  similarity, TransE and the finetuned LLM are excluded from the figure entirely.
-* Bar panels run from Y_FLOOR (0.40) rather than zero. Nothing is clipped -- the
-  lowest mean minus its s.d. is 0.463 -- but the caption must state the floor.
-* No sentences anywhere in a figure. Labels are nouns and numbers only.
+* Only Madrigal carries a hue. Baselines use a two-step neutral ramp:
+  light = structure only, mid = multimodal.
+* Every method in MODELS has results; PENDING is empty. GPT-5.4, Graph
+  similarity and TransE are excluded from the figure.
+* Bar panels start at Y_FLOOR (0.40); the caption states the floor.
+* Figure labels are nouns and numbers.
 """
 
 from __future__ import annotations
@@ -37,11 +35,11 @@ NOTEBOOKS_DIR = FIG2_DIR.parent
 CSV_PATH = FIG2_DIR / "benchmark_perf.csv"
 ABLATION_CSV = FIG2_DIR / "ablations_perf.csv"
 RUNS_CSV = FIG2_DIR / "benchmark_perf_runs.csv"
+ABLATION_RUNS_CSV = FIG2_DIR / "ablations_perf_runs.csv"
 RENDER_DIR = HERE / "renders"
-# The paper figures are set in Arial. Arial is not redistributed with this code: point the
-# environment variable MADRIGAL_ARIAL_TTF at a local arial.ttf, or place arial.ttf in this folder or
-# any of its three parents. Without it the panels are drawn in the default sans-serif face; the
-# numbers are identical, only the glyph widths (and so the label layout) differ slightly.
+# The paper figures are set in Arial. Point the environment variable MADRIGAL_ARIAL_TTF at a
+# local arial.ttf, or place arial.ttf in this folder or any of its three parents. Without it
+# the panels are drawn in the default sans-serif face.
 def _find_arial() -> "Path | None":
     import os
     env = os.environ.get("MADRIGAL_ARIAL_TTF")
@@ -62,12 +60,10 @@ OURS = "Madrigal"
 
 # Group order along the x axis. Method order inside each group follows the
 # manuscript: early-fusion structure models, then late-fusion structure+KG
-# models. The finetuned LLM baseline sits inside Multimodal rather than in a
-# group of its own. GPT-5.4 is not benchmarked here.
+# models. The finetuned LLM baseline is part of Multimodal.
 #
 # Madrigal's group label is None: it keeps its own leading slot and the gap
-# before the baselines but draws no bracket. The violet fill and the accented
-# tick label already mark it, so a bracket reading "Ours" is redundant ink.
+# before the baselines but draws no bracket.
 GROUPS: Tuple[Tuple[object, Tuple[str, ...]], ...] = (
     (None, ("Madrigal",)),
     ("Structure only", ("DeepDDI", "CASTER", "GMPNN-CS")),
@@ -83,10 +79,10 @@ MODELS: Tuple[str, ...] = (
 )
 BASELINES: Tuple[str, ...] = tuple(m for m in MODELS if m != OURS)
 
-# Slots with no results yet: axis position and tick label, no bar.
+# Slots without results: axis position and tick label, no bar.
 PENDING: Tuple[str, ...] = tuple(m for m in AXIS_ORDER if m not in MODELS)
 
-# Present in benchmark_perf.csv but excluded from the figure entirely.
+# Rows of benchmark_perf.csv that are not plotted.
 DROPPED_MODELS: Tuple[str, ...] = ("Graph similarity", "TransE", "GPT-5.4")
 
 MODEL_GROUP: Dict[str, object] = {
@@ -98,8 +94,7 @@ PRIMARY_METRIC = "AUPRC"
 
 DATASETS: Tuple[str, ...] = ("DrugBank", "TWOSIDES")
 
-# What the figures call each dataset. The manuscript describes them by what the
-# labels are rather than by the source database, so the panels do too.
+# What the figures call each dataset, as in the manuscript.
 DATASET_TITLE = {
     "DrugBank": "Expert-curated combination outcomes",
     "TWOSIDES": "Patient-reported combination outcomes",
@@ -113,9 +108,7 @@ DATASET_SHORT = {
 SPLITS: Tuple[str, ...] = ("pairs", "random", "atc", "targets")
 HARDEST_SPLIT = "targets"
 
-# Value-axis floor for the bar panels. Every mean minus its s.d. clears 0.454,
-# so nothing is clipped. Bars therefore do NOT start at zero - the figure
-# caption has to say so.
+# Value-axis floor for the bar panels; the figure caption states the floor.
 Y_FLOOR = 0.40
 Y_CEIL = 1.00
 
@@ -155,9 +148,7 @@ _ROW_LABELS = {
 # Colour
 # --------------------------------------------------------------------------- #
 ACCENT = "#9c83be"        # Madrigal, 3.28:1 on white; dark in-bar text 6.0:1
-# Both greys are dark enough to carry WHITE in-bar numerals (>= 3:1 against
-# white text). That is what sets the floor here - lighter greys would make the
-# baselines recede further but the printed values on them stop being legible.
+# Both greys carry white in-bar numerals (>= 3:1 against white text).
 GREY_LIGHT = "#8b8894"    # structure only, white text 3.47:1
 GREY_MID = "#5f5c69"      # multimodal,     white text 6.52:1
 
@@ -167,8 +158,8 @@ GROUP_COLOR: Dict[object, str] = {
     "Multimodal": GREY_MID,
 }
 
-# Ablation ladder: darkest = the first thing removed, lightening as more goes.
-# Every step clears 3:1 against white text so the in-bar numerals stay legible.
+# Ablation ladder: the colour lightens with each further component removed.
+# Every step has >= 3:1 contrast with white text.
 ABLATIONS: Tuple[str, ...] = (
     "Madrigal", "W/o CL", "Struc. only", "Struc. only w/o CL",
 )
@@ -180,10 +171,9 @@ ABLATION_COLOR: Dict[str, str] = {
 }
 MODEL_COLOR: Dict[str, str] = {m: GROUP_COLOR[MODEL_GROUP[m]] for m in AXIS_ORDER}
 
-# Rank cells: only 1st/2nd/3rd are read individually, so they get the three darkest steps and
-# everything from 4th down is one flat tone. An 8-step ramp would ask the reader to tell apart
-# greys that carry no meaning. RANK_TOP3[0..2] are ranks 1..3; the first two are dark enough to
-# carry white in-bar numerals (>= 3:1), RANK_REST takes ink.
+# Rank cells: ranks 1 to 3 take the three darkest steps and ranks 4 and below share one flat tone.
+# RANK_TOP3[0..2] are ranks 1..3; the first two are dark enough to carry white in-bar numerals
+# (>= 3:1), RANK_REST takes ink.
 RANK_TOP3: Tuple[str, str, str] = ("#5a5763", "#85828c", "#b0aeb5")
 RANK_REST: str = "#e2e1e5"
 
@@ -328,15 +318,11 @@ def abl_cell(frame: pd.DataFrame, dataset: str, split: str, metric: str) -> pd.D
 
 
 # Significance marks on the benchmark panels: Madrigal vs the strongest baseline in each
-# dataset x split x metric cell, two-sided Mann-Whitney U on the per-run values.
-# Every model now ships a full protocol run set (5 seeds; 9 for split-by-drugs random), so all 24
-# cells are testable. Madrigal leads 17 and trails 7; cells where a baseline leads are marked as
-# such rather than given a p-value, since a "significant" mark there would read backwards.
+# dataset x split x metric cell, two-sided Mann-Whitney U on the per-run values (5 seeds; 9 for
+# split-by-drugs random). Cells where a baseline leads carry no p-value.
 SHOW_SIG_MARKS: bool = True
 
-# Every model now ships per-run values, so this is empty and coverage IS uniform: all 9 models
-# have 24 runs per dataset. Kept because callers import it, and because significance() still
-# guards per cell (len >= 3 on both arms) rather than trusting this list.
+# Models without per-run values. The list is empty: all 9 models have 24 runs per dataset.
 NO_RUN_DATA: Tuple[str, ...] = ()
 
 _RUN_SPLIT = {
@@ -345,18 +331,16 @@ _RUN_SPLIT = {
 }
 
 
-def load_runs() -> pd.DataFrame:
+def load_runs(path: Path = RUNS_CSV) -> pd.DataFrame:
     """Per-seed metrics: dataset, split, repeat, model, seed, metric, value.
 
-    Reconciles with benchmark_perf.csv to 3 dp (mean and sample s.d., ddof=1) in
-    215 of the 216 model x dataset-split x metric cells; the other (TWOSIDES,
-    split-by-drugs (targets), CASTER, Fmax: mean 0.532505, printed 0.532) sits on
-    a rounding boundary.
+    `path` selects the per-run file; the default is the benchmark,
+    `load_ablation_runs()` reads the ablations.
     """
-    raw = pd.read_csv(RUNS_CSV)
+    raw = pd.read_csv(path)
     raw["split"] = raw["split"].map(_RUN_SPLIT)
     if raw["split"].isna().any():
-        raise ValueError("Unrecognised split label in benchmark_perf_runs.csv")
+        raise ValueError(f"Unrecognised split label in {Path(path).name}")
     long = raw.melt(
         id_vars=["dataset", "split", "repeat", "model", "seed"],
         value_vars=["auprc", "auroc", "fmax"],
@@ -366,12 +350,34 @@ def load_runs() -> pd.DataFrame:
     return long
 
 
+def load_ablation_runs() -> pd.DataFrame:
+    """Per-seed metrics of Madrigal and its ablations (ablations_perf_runs.csv); columns as in load_runs()."""
+    return load_runs(ABLATION_RUNS_CSV)
+
+
+def bar_runs(runs: pd.DataFrame, dataset: str, split: str, metric: str,
+             order: Sequence[str]) -> Dict[str, np.ndarray]:
+    """Per-run values of one dataset/split/metric panel, one array per model in `order`.
+
+    The runs of a bar come in a fixed order, because the seeded jitter of the dots is assigned run by run in
+    that order. Split-by-drugs (random) lists its three drug partitions as `repeat` 1, then 2, then the original
+    partition (empty `repeat`); the other splits have no partitions. Within a partition the seeds ascend.
+    """
+    sub = runs[(runs.dataset == dataset) & (runs.split == split) & (runs.metric == metric)]
+    out: Dict[str, np.ndarray] = {}
+    for model in order:
+        g = sub[sub.model == model]
+        g = g.assign(_partition=g["repeat"].fillna(np.inf)).sort_values(["_partition", "seed"], kind="mergesort")
+        out[model] = g["value"].to_numpy(dtype=float)
+    return out
+
+
 def significance(frame: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
     """Madrigal against the best-performing baseline, per dataset/split/metric.
 
-    Two-sided Mann-Whitney U on the per-seed values. Note the resolution limit:
-    with 5 runs per arm the smallest attainable two-sided p is 2/C(10,5)=0.0079,
-    so p<0.005 cannot occur on any 5-run split however large the gap.
+    Two-sided Mann-Whitney U on the per-seed values. With 5 runs per arm the
+    smallest attainable two-sided p is 2/C(10,5)=0.0079, so p<0.005 cannot occur
+    on a 5-run split.
 
     Returns one row per panel with: best_baseline, ours, best, testable, p, mark.
     """
@@ -390,10 +396,8 @@ def significance(frame: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
                              & (runs.metric == metric) & (runs.model == m)]["value"]
         a, b = sel(OURS), sel(bname)
         if bmean >= ours:
-            # The best baseline is AHEAD of us on this cell. A two-sided test would still
-            # come back significant, and stamping that mark next to our bar would read as
-            # our win -- so make no claim. Direction is recorded in `baseline_leads` and
-            # warned about at the call site; do NOT silently annotate this as significant.
+            # The best baseline leads in this cell: p is computed, no mark is set, and
+            # `baseline_leads` records the direction (reported at the call site).
             p = (float(mannwhitneyu(a, b, alternative="two-sided").pvalue)
                  if len(a) >= 3 and len(b) >= 3 else float("nan"))
             mark, testable = "", False
@@ -401,10 +405,7 @@ def significance(frame: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
             p = float(mannwhitneyu(a, b, alternative="two-sided").pvalue)
             mark, testable = _mark(p), True
         else:
-            # Fewer than 3 per-run values on one arm. Every method in
-            # benchmark_perf_runs.csv has 5 or 9 runs per cell, so this branch is
-            # not reached with the released table; it is kept as a guard: nothing
-            # can be tested, so make no claim either way.
+            # Fewer than 3 per-run values on one arm: no test is run.
             p, mark, testable = float("nan"), "n.s.", False
 
         rows.append(dict(dataset=dataset, split=split, metric=metric, ours=ours,
@@ -419,13 +420,7 @@ def significance(frame: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
 
 
 def _mark(p: float) -> str:
-    """`**` below 0.005, `*` below 0.05, the exact p below 0.2, otherwise `n.s.`
-
-    NOTE the spec for this ladder was written as "< 0.005 -> **, < 0.5 -> *, otherwise < 0.2 -> the
-    p value, > 0.2 -> n.s."; taken literally the `< 0.2` branch is unreachable because everything
-    below 0.2 is also below 0.5. Read as `< 0.05` for the star, which is both the conventional
-    threshold and the only reading under which all four branches fire.
-    """
+    """`**` below 0.005, `*` below 0.05, the exact p below 0.2, otherwise `n.s.`"""
     if p < 0.005:
         return "**"
     if p < 0.05:
@@ -437,7 +432,7 @@ def _mark(p: float) -> str:
 
 # Ranks are computed on the mean of the per-run values at full precision. Two means count as equal, and share
 # the better place, only if they agree to this many decimals. The per-run values carry at most six decimals, so
-# twelve decimals removes floating-point noise and nothing else.
+# twelve decimals removes floating-point noise.
 RANK_DECIMALS = 12
 
 
@@ -454,9 +449,9 @@ def unrounded_means(runs: "pd.DataFrame | None" = None) -> pd.Series:
 def with_ranks(frame: pd.DataFrame, runs: "pd.DataFrame | None" = None) -> pd.DataFrame:
     """Add `mean_unrounded` and `rank` (1 = best) within each dataset/split/metric cell.
 
-    `rank` is computed on `mean_unrounded`, the mean of the per-run values in benchmark_perf_runs.csv, not on the
-    three-decimal `mean` of benchmark_perf.csv that the bars print. Two methods whose means differ after the third
-    decimal are therefore ordered, although the bars print the same number for both. `mean` is not changed.
+    `rank` is computed on `mean_unrounded`, the mean of the per-run values in benchmark_perf_runs.csv; the bars print
+    the three-decimal `mean` of benchmark_perf.csv. Two methods whose means differ after the third decimal are
+    therefore ordered, although the bars print the same number for both.
     Methods with equal unrounded means (see RANK_DECIMALS) share the better place (method="min"): two methods tied
     for first place both get rank 1 and the next method gets rank 3.
     """
@@ -524,7 +519,7 @@ def axis_positions(group_gap: float = 0.28) -> Tuple[Dict[str, float], List[Tupl
 
     Returns (positions, spans) where spans is [(group_label, x_start, x_end), ...]
     covering the bar centres of that group's first and last member. The gap is
-    deliberately tight - just enough to read as a break, not as a margin. Groups whose
+    just enough to read as a break. Groups whose
     label is None (Madrigal) still get their slot and their leading gap but are
     omitted from spans, so bracket-drawing loops skip them automatically.
     """
@@ -557,7 +552,6 @@ def dense_ticks(
     target.set_ticks(minors, minor=True)
     # One decimal where the majors allow it: "0.4" is two thirds the width of
     # "0.40", which is what lets every major carry a label in a narrow panel.
-    # The leading zero always stays.
     one_dp = all(abs(v * 10 - round(v * 10)) < 1e-9 for v in majors)
     fmt = "{:.1f}" if one_dp else "{:.2f}"
     target.set_ticklabels([fmt.format(v) for v in majors])
@@ -566,8 +560,7 @@ def dense_ticks(
 
 
 def style_tick_labels(ax: plt.Axes, axis: str = "x") -> None:
-    """Nothing is bolded; the accent fill is what marks Madrigal. Methods
-    awaiting results are not dimmed either - the empty slot already says it."""
+    """Set the tick label of Madrigal in ink."""
     labels = ax.get_xticklabels() if axis == "x" else ax.get_yticklabels()
     for lab in labels:
         if lab.get_text() == OURS:
@@ -583,9 +576,7 @@ _ARIAL_READY = False
 def _register_arial() -> None:
     """Register a local arial.ttf (see _find_arial) as the face these figures use.
 
-    That file is a single regular weight, and nothing in these panels is set in
-    bold - hierarchy comes from size and colour instead. So there is no bold
-    companion to alias in, and matplotlib never has to substitute.
+    The panels use one regular weight; hierarchy comes from size and colour.
     """
     global _ARIAL_READY
     if _ARIAL_READY:
@@ -596,8 +587,7 @@ def _register_arial() -> None:
     if ARIAL_TTF is None:
         import warnings
         warnings.warn(
-            "arial.ttf not found (set MADRIGAL_ARIAL_TTF); drawing in the default sans-serif "
-            "face. Numbers are unchanged; label layout may differ slightly from the paper.",
+            "arial.ttf not found (set MADRIGAL_ARIAL_TTF); drawing in the default sans-serif face.",
             stacklevel=2,
         )
         _ARIAL_READY = True
@@ -617,9 +607,6 @@ def set_style(base_size: float = 7.0) -> None:
     mpl.rcParams.update(
         {
             "font.family": "sans-serif",
-            # Arial alone. _register_arial() raises if the file is missing, so
-            # a fallback list would only ever put another face's name into the
-            # SVG without ever being used.
             "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
             "font.size": base_size,
             "axes.titlesize": base_size,
@@ -666,7 +653,7 @@ def despine(ax: plt.Axes, left: bool = False, bottom: bool = False) -> None:
 
 
 def group_legend(models_present: bool = True):
-    """Three proxies: Madrigal, structure only, multimodal. No sentences."""
+    """Three proxies: Madrigal, structure only, multimodal."""
     from matplotlib.patches import Patch
 
     return [

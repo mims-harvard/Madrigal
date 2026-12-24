@@ -1,4 +1,4 @@
-"""Recompute the GPT-5.4 rows of Supplementary Table tab:gpt54_subset from the released predictions.
+"""Recompute the GPT-5.4 rows of the Supplementary Table "Madrigal compared with GPT-5.4" from the released predictions.
 
 Usage:  python score_gpt54_subset.py gpt54_subset_predictions.tsv.gz [--out gpt54_subset_metrics.csv]
 
@@ -14,7 +14,7 @@ import argparse, math
 import numpy as np, pandas as pd
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score
 
-# GPT-5.4 rows of tab:gpt54_subset (SI/SI-tables.tex), as printed: AUPRC, AUROC, Fmax (mean, sd)
+# GPT-5.4 rows of that table, as printed: AUPRC, AUROC, Fmax (mean, sd)
 SI_TABLE = {
     ("DrugBank", "split_by_drugs_targets"): ((0.714, None), (0.762, None), (0.762, None)),
     ("DrugBank", "split_by_drugs_atc"):     ((0.755, None), (0.799, None), (0.794, None)),
