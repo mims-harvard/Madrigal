@@ -146,7 +146,7 @@ def create_parser(stage: str):
             'str_random_sample', 
             'str_str+random_sample', 
             'full_str+random_sample'
-        ])  # NOTE: 'ablation_str_str', 'ablation_kg_kg's, 'ablation_cv_cv's, 'ablation_str_random_str+kg_full_sample', 'ablation_str_random_str+cv_full_sample', 'ablation_str_random_str+kg+cv_full_sample' (i.e. str_random but treat each drug's full as only str+kg) are ablations; anything with 'padded' are baselines.
+        ])  # NOTE: 'ablation_str_str', 'ablation_str_random_str+kg_full_sample', 'ablation_str_random_str+cv_full_sample', 'ablation_str_random_str+kg+cv_full_sample' (i.e. str_random but treat each drug's full as only str+kg) are ablations; anything with 'padded' are baselines.
         parser.add_argument('--test', action='store_true', help='Report test performance')
         parser.add_argument('--no_test', action='store_true', help='Not report test performance')
         parser.add_argument('--frozen', action='store_true', help='Freeze the encoder')

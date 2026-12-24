@@ -226,7 +226,7 @@ def train(train_loader, val_loaders, task, all_kg_data, num_labels, num_epochs, 
             "str_full", 
         }:
             masks_str = head_masks_base
-            masks_X = tail_masks_base  # X represents the other modality in all str-X cases (X = random, str+random, full, kg_subset, kg_padded)
+            masks_X = tail_masks_base  # X represents the other modality in all str-X cases (X = random, str+random, full)
             
         else:
             raise NotImplementedError

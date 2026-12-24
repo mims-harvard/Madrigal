@@ -15,7 +15,7 @@ group, n, mean, error_bar_low, error_bar_high. An existing output file stops the
 Axes 126.02 x 62.60 points, y range 0.55 to 0.91, one category per bin (marker spacing 25.20 points).
 Axes, tick marks, tick labels and axis labels are drawn.
 
-Fonts: Arial when the environment variable MADRIGAL_ARIAL_TTF points to a copy of arial.ttf, otherwise the default sans-serif face
+Fonts: Arial when the environment variable MADRIGAL_ARIAL_TTF points to a copy of arial.ttf, otherwise the default sans-serif face.
 Software versions: Python 3.8, numpy 1.24, pandas 2.0, matplotlib 3.6.
 """
 import argparse

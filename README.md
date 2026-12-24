@@ -40,7 +40,7 @@ python -c "import madrigal; print('Imported')"
 
 With CUDA 12 or later, `pytorch=2.1.0` with `pytorch-geometric<2.4.0` also works; we tested it with CUDA 12.8 and gcc 14.2.
 
-`env_cu124.yaml` creates an environment with PyTorch 2.5.1 built for CUDA 12.4 (Python 3.10; gcc 9 or newer is needed when the code runs), for systems without CUDA 11.7 or PyTorch 1.13.1: `mamba env create -f env_cu124.yaml`.
+`env_cu124.yaml` creates an environment with PyTorch 2.5.1 built for CUDA 12.4 (Python 3.10; gcc 9 or newer is needed when the code runs), for systems without CUDA 11.7 or PyTorch 1.13.1: `mamba env create -f env_cu124.yaml`, then `mamba activate madrigal_env_cu124`.
 
 ### Setting up data and checkpoint directories
 The data and checkpoints on Dataverse are organized as the code expects:
