@@ -111,6 +111,8 @@ def draw_axes(ax, p):
         ax.spines[side].set_linewidth(LINE_WIDTH)
         ax.spines[side].set_color(INK)
         ax.spines[side].set_capstyle("projecting")
+    if p.get("spine_to_top_tick"):                                       # left axis line ends at the top y tick (Fig. 3a-c; the range above leaves room for the brackets)
+        ax.spines["left"].set_bounds(p["ylim"][0], max(p["yticks"]))
     ax.set_yticks(p["yticks"])
     ax.set_yticklabels([(p["yformat"] % v).replace("-", "−") for v in p["yticks"]])
     ax.set_xticks(range(p["n_categories"]))
@@ -202,27 +204,27 @@ def fig2e(sd):
     return [("", p, boxes)]
 
 
-def concern_plots(df, subpanels, sizes, ylims, xlabel, offsets, font_size):
+def concern_plots(df, subpanels, sizes, ylims, xlabel, offsets, font_size, spine_to_top_tick=False):
     plots = []
     for (name, subpanel), size, ylim, offset in zip(subpanels, sizes, ylims, offsets):
         part = df[df.subpanel == subpanel] if subpanel else df
-        p = plot_description(size, ylim, tenths(1.0), SEVERITY, xrotation=45, xlabel=xlabel, offset=offset, font_size=font_size)
+        p = plot_description(size, ylim, tenths(1.0), SEVERITY, xrotation=45, xlabel=xlabel, offset=offset, font_size=font_size, spine_to_top_tick=spine_to_top_tick)
         plots.append((name, p, severity_boxes(part)))
     return plots
 
 
 def fig3a(sd):
     return concern_plots(read_sheet(sd, "Fig3a"), [("left", "liver enzyme elevations, increase"), ("right", "liver damage, increase")],
-                         [(71.731, 95.024), (71.706, 94.991)], [(0, 1.4671), (0, 1.2464)], "DILI concern level", [0.0, 103.501], 6.29)
+                         [(71.731, 95.024), (71.706, 94.991)], [(0, 1.4671), (0, 1.2464)], "DILI concern level", [0.0, 103.501], 6.29, spine_to_top_tick=True)
 
 
 def fig3b(sd):
-    return concern_plots(read_sheet(sd, "Fig3b"), [("", None)], [(71.460, 94.665)], [(0, 1.4339)], "DICT concern level", [0.0], 6.27)
+    return concern_plots(read_sheet(sd, "Fig3b"), [("", None)], [(71.460, 94.665)], [(0, 1.4339)], "DICT concern level", [0.0], 6.27, spine_to_top_tick=True)
 
 
 def fig3c(sd):
     return concern_plots(read_sheet(sd, "Fig3c"), [("left", "QTc prolongation, increase"), ("right", "QTc prolongation, hypotension, increase")],
-                         [(71.735, 95.030), (71.807, 95.125)], [(0, 1.3353), (0, 1.3844)], "DIQT concern level", [0.0, 103.965], 6.29)
+                         [(71.735, 95.030), (71.807, 95.125)], [(0, 1.3353), (0, 1.3844)], "DIQT concern level", [0.0, 103.965], 6.29, spine_to_top_tick=True)
 
 
 def fig4c(sd):
