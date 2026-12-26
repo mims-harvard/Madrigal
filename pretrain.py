@@ -221,7 +221,6 @@ def main(args, hparams, wandb, logger, output_dir, device = DEVICE):
                 'kg_args': kg_args,
             }, is_best=False, filename=output_dir+f'checkpoint_{epoch}.pt')
             
-            # NOTE: Segmentation faults might occur here.
             logger.info('draw_umap_plot train')
             draw_umap_plot({indices_str:output['embeds'] for indices_str, output in all_train_outputs.items()}, None, {indices:output['drugs'].tolist() for indices, output in all_train_outputs.items()}, None, None, None, 'train_epoch', wandb, None, logger, epoch=epoch, raw_encoder_output=hparams['raw_encoder_output'])
             logger.info('draw_umap_plot val')
@@ -243,7 +242,7 @@ def main(args, hparams, wandb, logger, output_dir, device = DEVICE):
     train_outputs, val_outputs = save_embeds(model.base_encoder, train_drugs, val_drugs, masks, collator, save_dir, device, raw_encoder_output=hparams['raw_encoder_output'])
 
     
-    logger.info('Evaluating final embeddings... Would likely take half an hour or so...')
+    logger.info('Evaluating final embeddings...')
     evaluate_final_embeds(train_outputs, val_outputs, save_dir, wandb, logger, epoch)
     
 

@@ -9,8 +9,6 @@ Design rules
   manuscript introduces them (Methods, "Benchmarking Against Existing Methods").
 * Only Madrigal carries a hue. Baselines use a two-step neutral ramp:
   light = structure only, mid = multimodal.
-* GPT-5.4, Graph similarity and TransE are excluded from the figure.
-* Bar panels start at Y_FLOOR (0.40); the caption states the floor.
 * Figure labels are nouns and numbers.
 """
 

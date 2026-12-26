@@ -16,9 +16,9 @@ pretrain_tx_downsample_ratio: 0.2
 shared_predictor: true
 raw_encoder_output: true
 
-fusion: transformer_uni_proj  # shouldn't matter
-transformer_agg: x-attn  # shouldn't matter
-num_attention_bottlenecks: 1  # shouldn't matter
+fusion: transformer_uni_proj
+transformer_agg: x-attn
+num_attention_bottlenecks: 1
 
 pretrain_loss_func: infonce
 save_checkpoints: 50

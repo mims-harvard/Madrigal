@@ -93,7 +93,7 @@ Analyses in the paper:
 |-|-|-|
 | [fig1_pretrained_embeds](notebooks/fig1/fig1_pretrained_embeds.ipynb) | UMAP of modality-specific embeddings before and after modality alignment (Fig. 1d) | Dataverse |
 | [fig2_model_analyses](notebooks/fig2/fig2_model_analyses.ipynb) | Test performance as a function of similarity to training drugs (Fig. 2e,f) | Dataverse |
-| [fig2_modality_ablations](notebooks/fig2/fig2_modality_ablations.ipynb) | Outcome-stratified performance of Madrigal and its ablations, and performance by available modalities (Fig. 2g) | Dataverse |
+| [fig2_modality_ablations](notebooks/fig2/fig2_modality_ablations.ipynb) | Outcome-stratified performance of Madrigal and its ablations (Fig. 2g), and performance by available modalities (Supplementary Fig. S4a) | Dataverse |
 | [fig2_benchmark](notebooks/fig2/benchmark/) | Benchmark of Madrigal and eight existing methods, and Madrigal's ablations, drawn from per-run test metrics (Fig. 2b-d, Supplementary Fig. S3) | Included in the folder |
 | [fig2_gpt54](notebooks/fig2/gpt54/) | GPT-5.4 benchmark: request and scoring code; the prediction table and metrics are in the Dataverse folder `llm_benchmark/gpt54/` | Dataverse |
 | [fig3_self_combo](notebooks/fig3/fig3_self_combo.ipynb) | Organ-specific adverse effects of individual drugs vs. FDA concern levels (Fig. 3a-c) | Dataverse |

@@ -201,7 +201,7 @@ def train(train_loader, task, all_kg_data, num_labels, num_epochs, loss_fn_name,
             masks_str = torch.ones_like(head_masks_base)
             masks_str[:, 0] = 0
             masks_str = masks_str.bool()
-            masks_X = torch.stack([subset_masks[torch.randperm(len(subset_masks)-1)[0] + 1] if len(subset_masks)>1 else subset_masks[0] for subset_masks in head_all_subset_masks], dim=0).bool()  # NOTE: We don"t want to retrieve the structure-only mask, so we used the +1 offset ([0, 1, 1, ...] is always the first among all subset masks). Still need to consider adding dummy 0"s for those str_only drugs.
+            masks_X = torch.stack([subset_masks[torch.randperm(len(subset_masks)-1)[0] + 1] if len(subset_masks)>1 else subset_masks[0] for subset_masks in head_all_subset_masks], dim=0).bool()  # NOTE: The structure-only mask is not retrieved, so the +1 offset skips it ([0, 1, 1, ...] is always the first among all subset masks).
             
         elif finetune_mode in {"full_full", "ablation_str_str"} or "padded" in finetune_mode:
             masks_X = head_masks_base
