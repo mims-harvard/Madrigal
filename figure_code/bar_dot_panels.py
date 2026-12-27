@@ -7,7 +7,7 @@ from the bar centre is uniform within +-25 % of the bar width and seeded. The pa
 tick labels and the y axis label.
 
 Panel        Source Data sheet  Columns read                                     Unit of one dot                              Bars x dots per bar  Seed
-figS4a       FigS4a.csv         combination, macro_auprc_valid                   run (3 drug partitions x 3 seeds)             8 x 9                150 (Generator)
+figS4a       FigS4a.csv         combination, macro_auprc_test                    run (3 drug partitions x 3 seeds)             8 x 9                150 (Generator)
 fig5b        Fig5b.csv          metric, model, test_auroc                        fit (pretraining run x training seed)         10 x 25              1501
 fig5h        Fig5h.csv          task, model, test_auroc                          run (Madrigal: 5 checkpoints x 5 seeds;       14 x 25 or 5         1502
                                                                                   control: 5 seeds)
@@ -237,7 +237,7 @@ def panel_figS4a(sheet_dir):
               ("Struc. PKG CV Trans.", "All\nmodalities", "#4f7196")]
     xs = [0, 1.75, 2.75, 3.75, 5.5, 6.5, 7.5, 9.25]
     width, xlim, axes_pt = 0.86, (-0.5817, 9.8316), (367.685, 130.559)
-    runs = read_runs(sheet_dir / "FigS4a.csv", ["combination"], "macro_auprc_valid")
+    runs = read_runs(sheet_dir / "FigS4a.csv", ["combination"], "macro_auprc_test")
     rng = np.random.default_rng(150)
     pt_per_x = axes_pt[0] / (xlim[1] - xlim[0])
     bars, dots, dot_x, dot_y = [], [], [], []

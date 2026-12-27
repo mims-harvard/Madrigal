@@ -7,7 +7,7 @@ Sheet Fig2f.csv, columns read: target_similarity_group (similarity bin of the te
 Drawn per bin: the mean of test_auprc (marker, joined to its neighbours by a line) and the 95 % interval of the mean (error bar with caps).
 The interval is the percentile interval of the bootstrap distribution of the mean: 1000 resamples of the bin with replacement, the generator
 numpy.random.default_rng(0) restarted for each bin, 2.5th and 97.5th percentile (the computation of
-seaborn.pointplot(errorbar=("ci", 95), n_boot=1000, seed=0)). The sheet columns interval_95CI_low and interval_95CI_high hold the same values.
+seaborn.pointplot(errorbar=("ci", 95), n_boot=1000, seed=0)).
 
 Writes OUT_DIR/fig2f.pdf, .svg, .png (300 dpi) and fig2f.csv with the drawn values of each bin:
 group, n, mean, error_bar_low, error_bar_high. An existing output file stops the run.

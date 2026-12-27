@@ -3,7 +3,7 @@
 
     python box_panels.py --source-data-dir SOURCE_DATA_DIR --out-dir OUT_DIR [--panel NAME | all]
 
-Panel names, sheets and columns read (one value per row; the unit of one box value is named in the README):
+Panel names, sheets and columns read (one value per row):
 
     fig2e   Fig. 2e    Fig2e.csv          model, similarity_third, test_auprc
     fig3a   Fig. 3a    Fig3a.csv          subpanel, concern_level, predicted_score   (two plots)
