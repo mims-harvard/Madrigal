@@ -15,5 +15,7 @@ the rest of the model.
    the manuscript is included here, so this step can be skipped.
 3. The training data are assembled by the second section of `process_input_data.ipynb`.
 4. `train_ddi_mistral.py` trains the model. `lm_inference.ipynb` runs inference with a trained checkpoint.
+   The settings of Supplementary Note S5 differ from the defaults of the script in two values: pass
+   `--eval_batch_size 4000` (default 3000) and `--pos_weight 2.4` (default 2.0).
 
 The trained LM decoder checkpoints and their prediction scores are not distributed.

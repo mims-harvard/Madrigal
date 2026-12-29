@@ -1,5 +1,5 @@
 <h1 align="center">
-  Madrigal: A Unified Multimodal Model for Predicting Drug Combination Effects
+  Madrigal: Multimodal AI predicts clinical outcomes of drug combinations from preclinical data
 </h1>
 
 ## 👀 Overview of Madrigal
